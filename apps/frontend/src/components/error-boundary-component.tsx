@@ -76,10 +76,10 @@ export class ErrorBoundary extends Component<Props, State> {
               {/* Error Message Header */}
               <div className="text-center space-y-2">
                 <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                  Waduh, Ada Masalah Teknis!
+                  Oops, Something Went Wrong!
                 </h2>
                 <p className="text-sm text-slate-500 max-w-md mx-auto">
-                  Telah terjadi kesalahan tak terduga yang membuat halaman ini tidak dapat ditampilkan dengan benar.
+                  An unexpected error occurred, and this page could not be displayed correctly.
                 </p>
               </div>
 
@@ -90,14 +90,14 @@ export class ErrorBoundary extends Component<Props, State> {
                   className="flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition-all duration-200 active:scale-98"
                 >
                   <RefreshCw className="w-4 h-4" />
-                  Muat Ulang
+                  Reload Page
                 </button>
                 <button
                   onClick={this.handleGoHome}
                   className="flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl shadow-xs transition-all duration-200 active:scale-98"
                 >
                   <Home className="w-4 h-4" />
-                  Kembali ke Beranda
+                  Back to Home
                 </button>
               </div>
 
@@ -108,7 +108,7 @@ export class ErrorBoundary extends Component<Props, State> {
                     onClick={this.toggleDetails}
                     className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
                   >
-                    <span>Informasi Debugging (Untuk Developer)</span>
+                    <span>Debug Information (For Developers)</span>
                     {this.state.showDetails ? (
                       <ChevronUp className="w-3.5 h-3.5" />
                     ) : (

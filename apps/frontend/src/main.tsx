@@ -9,9 +9,8 @@ import { ErrorBoundary } from "./components/error-boundary-component";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false, // Avoid automatic re-fetches when switching browser tabs
+      refetchOnWindowFocus: false,
       retry: (failureCount, error: unknown) => {
-        // Do not retry if the server returned a 401 (unauthorized) or 404 (not found) status
         const err = error as { status?: number; statusCode?: number } | null | undefined;
         const status = err?.status ?? err?.statusCode;
         if (status === 401 || status === 404) return false;
