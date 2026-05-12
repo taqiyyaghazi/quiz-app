@@ -8,6 +8,12 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 
+interface ExceptionResponse {
+  code?: unknown;
+  message?: unknown;
+  error?: unknown;
+}
+
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(GlobalExceptionFilter.name);
@@ -24,15 +30,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       const resContent = exception.getResponse();
 
       if (typeof resContent === 'object' && resContent !== null) {
-        if ('code' in resContent) {
-          code = String((resContent as any).code);
-        } else if (
-          'message' in resContent &&
-          Array.isArray((resContent as any).message)
-        ) {
+        const resObj = resContent as ExceptionResponse;
+        if ('code' in resObj) {
+          code = String(resObj.code);
+        } else if ('message' in resObj && Array.isArray(resObj.message)) {
           code = 'VALIDATION_ERROR';
         } else {
-          code = (resContent as any).error || 'BAD_REQUEST';
+          code = String(resObj.error || 'BAD_REQUEST');
         }
       } else if (typeof resContent === 'string') {
         code = resContent;

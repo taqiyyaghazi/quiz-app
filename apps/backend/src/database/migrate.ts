@@ -4,7 +4,6 @@ import { Pool } from 'pg';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
-// Load .env from root of backend
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 async function runMigration() {

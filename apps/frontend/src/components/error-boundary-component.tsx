@@ -35,7 +35,6 @@ export class ErrorBoundary extends Component<Props, State> {
       error,
       errorInfo,
     });
-    // Optional: Log the error to an external logging service here
     console.error("Uncaught error caught by ErrorBoundary:", error, errorInfo);
   }
 

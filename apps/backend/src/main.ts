@@ -11,10 +11,8 @@ async function bootstrap() {
   try {
     const app = await NestFactory.create(AppModule);
 
-    // Resilience: Enable NestJS graceful shutdown hooks
     app.enableShutdownHooks();
 
-    // Configure global middlewares, filters, validation, etc.
     await configureApp(app);
 
     const configService = app.get(ConfigService);

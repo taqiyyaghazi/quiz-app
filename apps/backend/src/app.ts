@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { configConstants } from './config/constants';
 import { Environment } from './config/env.validation';
 
@@ -29,10 +30,10 @@ export async function configureApp(
   });
 
   app.useGlobalFilters(new GlobalExceptionFilter());
+  app.useGlobalInterceptors(new TransformInterceptor());
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
   app.use(cookieParser());
 
-  // Swagger setup, only enabled in non-production environments
   if (nodeEnv !== Environment.Production) {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('Quiz App API')

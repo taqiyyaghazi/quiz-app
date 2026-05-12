@@ -33,7 +33,6 @@ export async function apiClient<T>(
     throw error;
   }
 
-  // Handle empty responses
   if (
     response.status === HTTP_STATUS.OK ||
     response.status === HTTP_STATUS.CREATED ||
@@ -44,11 +43,23 @@ export async function apiClient<T>(
       return null as unknown as T;
     }
     try {
-      return JSON.parse(text) as T;
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && "result" in parsed) {
+        return parsed.result as T;
+      }
+      return parsed as T;
     } catch {
       return null as unknown as T;
     }
   }
 
-  return response.json() as Promise<T>;
+  try {
+    const parsed = await response.json();
+    if (parsed && typeof parsed === "object" && "result" in parsed) {
+      return parsed.result as T;
+    }
+    return parsed as T;
+  } catch {
+    return null as unknown as T;
+  }
 }

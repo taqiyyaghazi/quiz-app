@@ -36,7 +36,7 @@ class EnvironmentVariables {
   JWT_EXPIRES_IN: string = '1h';
 }
 
-export function validate(config: Record<string, any>) {
+export function validate(config: Record<string, unknown>) {
   const validatedConfig = plainToInstance(EnvironmentVariables, config, {
     enableImplicitConversion: true,
   });
