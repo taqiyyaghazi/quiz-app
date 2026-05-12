@@ -9,9 +9,18 @@ import {
   UseGuards,
   Req,
 } from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiBadRequestResponse,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { UserProfileDto } from './dto/user-profile.dto';
 import { Response, Request } from 'express';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { authConstants } from './constants';
@@ -23,18 +32,34 @@ export interface AuthenticatedRequest extends Request {
   };
 }
 
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly authService: AuthService) { }
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Register a new user account' })
+  @ApiCreatedResponse({
+    description: 'The user has been successfully registered.',
+  })
+  @ApiBadRequestResponse({
+    description: 'Validation failed or email is already registered.',
+  })
   async register(@Body() dto: RegisterDto): Promise<void> {
     await this.authService.register(dto);
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Authenticate user and set cookie' })
+  @ApiOkResponse({
+    description:
+      'User successfully logged in. An HTTP-only cookie named "accessToken" has been set.',
+  })
+  @ApiBadRequestResponse({
+    description: 'User not found, invalid credentials, or validation failed.',
+  })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -50,6 +75,10 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Clear auth cookie and logout user' })
+  @ApiOkResponse({
+    description: 'User successfully logged out and auth cookie cleared.',
+  })
   async logout(@Res({ passthrough: true }) res: Response): Promise<void> {
     const clearCookieOptions = { ...authConstants.getCookieOptions() };
     delete clearCookieOptions.maxAge;
@@ -59,7 +88,15 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  async getMe(@Req() req: AuthenticatedRequest) {
+  @ApiOperation({ summary: 'Get profile details of the logged-in user' })
+  @ApiOkResponse({
+    description: 'Successfully retrieved user profile details.',
+    type: UserProfileDto,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized. Access token is missing, expired, or invalid.',
+  })
+  async getMe(@Req() req: AuthenticatedRequest): Promise<UserProfileDto> {
     return this.authService.getMe(req.user.sub);
   }
 }
