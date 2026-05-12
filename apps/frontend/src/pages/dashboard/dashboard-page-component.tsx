@@ -1,6 +1,9 @@
 import { Navbar } from "@/components/navbar-component";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 export default function DashboardPage() {
+  useDocumentTitle("Dashboard");
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />

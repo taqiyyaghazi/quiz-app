@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/navbar-component";
 import { LoginForm } from "@/features/auth";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 export default function LoginPage() {
+  useDocumentTitle("Login");
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />

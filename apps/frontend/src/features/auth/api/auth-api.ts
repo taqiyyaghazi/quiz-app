@@ -1,84 +1,29 @@
-import { CONFIG, HTTP_STATUS } from "@/config";
-import { RegisterValues, LoginValues } from "../types/auth-types";
+import { apiClient } from "@/lib/api-client";
+import { RegisterValues, LoginValues, User } from "../types/auth-types";
 
 export const registerUser = async (values: RegisterValues) => {
-  const response = await fetch(`${CONFIG.apiUrl}/auth/register`, {
+  return apiClient<null>("/auth/register", {
     method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(values),
+    body: values,
   });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw error;
-  }
-
-  if (response.status === HTTP_STATUS.CREATED) {
-    return null;
-  }
-
-  return response.json();
 };
 
 export const loginUser = async (values: LoginValues) => {
-  const response = await fetch(`${CONFIG.apiUrl}/auth/login`, {
+  return apiClient<null>("/auth/login", {
     method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(values),
+    body: values,
   });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw error;
-  }
-
-  if (response.status === HTTP_STATUS.OK) {
-    return null;
-  }
-
-  return response.json();
 };
 
 export const getMe = async () => {
-  const response = await fetch(`${CONFIG.apiUrl}/auth/me`, {
+  return apiClient<User>("/auth/me", {
     method: "GET",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
   });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw error;
-  }
-
-  return response.json();
 };
 
 export const logoutUser = async () => {
-  const response = await fetch(`${CONFIG.apiUrl}/auth/logout`, {
+  return apiClient<null>("/auth/logout", {
     method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
   });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw error;
-  }
-
-  if (response.status === HTTP_STATUS.OK) {
-    return null;
-  }
-
-  return response.json();
 };
+

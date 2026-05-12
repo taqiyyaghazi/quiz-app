@@ -1,7 +1,10 @@
 import { Navbar } from "@/components/navbar-component";
 import { RegisterForm } from "@/features/auth";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 export default function RegisterPage() {
+  useDocumentTitle("Register");
+
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
