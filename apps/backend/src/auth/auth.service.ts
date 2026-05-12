@@ -1,21 +1,25 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DRIZZLE } from '../database/database.module';
 import * as schema from '../database/schema';
 import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
   constructor(
     @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
-  ) {}
+    private readonly jwtService: JwtService,
+  ) { }
 
   async register(dto: RegisterDto): Promise<void> {
-    // Check if email exists
     const existingUsers = await this.db
-      .select()
+      .select({
+        id: schema.users.id,
+      })
       .from(schema.users)
       .where(eq(schema.users.email, dto.email))
       .limit(1);
@@ -24,14 +28,57 @@ export class AuthService {
       throw new BadRequestException({ code: 'EMAIL_ALREADY_REGISTERED' });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-    // Save to database
     await this.db.insert(schema.users).values({
       name: dto.name,
       email: dto.email,
       password: hashedPassword,
     });
+  }
+
+  async login(dto: LoginDto): Promise<{ accessToken: string }> {
+    const existingUsers = await this.db
+      .select({
+        id: schema.users.id,
+        email: schema.users.email,
+        password: schema.users.password,
+      })
+      .from(schema.users)
+      .where(eq(schema.users.email, dto.email))
+      .limit(1);
+
+    const user = existingUsers[0];
+
+    if (!user) {
+      throw new BadRequestException({ code: 'INVALID_CREDENTIALS' });
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.password, user.password);
+
+    if (!isPasswordValid) {
+      throw new BadRequestException({ code: 'INVALID_CREDENTIALS' });
+    }
+
+    const accessToken = this.jwtService.sign({
+      sub: user.id,
+      email: user.email,
+    });
+
+    return { accessToken };
+  }
+
+  async getMe(userId: string): Promise<{ name: string; email: string }> {
+    const users = await this.db
+      .select({ name: schema.users.name, email: schema.users.email })
+      .from(schema.users)
+      .where(eq(schema.users.id, userId))
+      .limit(1);
+
+    if (users.length === 0) {
+      throw new BadRequestException({ code: 'USER_NOT_FOUND' });
+    }
+
+    return users[0];
   }
 }

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/form-component";
 import { Input } from "@/components/ui/input-component";
 import { useToast } from "@/hooks/use-toast";
-import { registerSchema, RegisterValues } from "../types/auth-types";
+import { registerSchema, RegisterValues, ApiError, AUTH_ERROR_CODES } from "../types/auth-types";
 import { registerUser } from "../api/auth-api";
 
 export const RegisterForm = () => {
@@ -29,7 +29,7 @@ export const RegisterForm = () => {
     },
   });
 
-  const mutation = useMutation({
+  const mutation = useMutation<any, ApiError, RegisterValues>({
     mutationFn: registerUser,
     onSuccess: () => {
       toast({
@@ -38,8 +38,8 @@ export const RegisterForm = () => {
       });
       navigate("/");
     },
-    onError: (error: any) => {
-      if (error.code === "EMAIL_ALREADY_REGISTERED") {
+    onError: (error: ApiError) => {
+      if (error.code === AUTH_ERROR_CODES.EMAIL_ALREADY_REGISTERED) {
         form.setError("email", {
           message: "Email already registered",
         });
@@ -106,6 +106,18 @@ export const RegisterForm = () => {
         >
           {mutation.isPending ? "Registering..." : "Register"}
         </Button>
+
+        <div className="text-center text-sm text-slate-500 mt-4">
+          Already have an account?{" "}
+          <Button
+            type="button"
+            variant="link"
+            className="p-0 h-auto font-semibold text-primary"
+            onClick={() => navigate("/")}
+          >
+            Login
+          </Button>
+        </div>
       </form>
     </Form>
   );
