@@ -11,7 +11,7 @@ The project relies on a robust, state-of-the-art tech stack divided across three
 | Layer                | Technologies Used                                                                      | Key Features                                                                             |
 | :------------------- | :------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
 | **Monorepo Engine**  | **Turborepo**, **pnpm Workspaces**                                                     | Parallel task execution, dependency-graph pruning, local/remote build caching.           |
-| **Frontend**         | **React 19**, **Vite 8**, **TypeScript**, **Tailwind CSS (v3)**, **Radix UI / Shadcn** | Component encapsulation, feature-based routing, minimalist & responsive design.          |
+| **Frontend**         | **React 19**, **Vite 8**, **TypeScript**, **Tailwind CSS (v4)**, **Radix UI / Shadcn** | Component encapsulation, feature-based routing, minimalist & responsive design.          |
 | **State Management** | **TanStack React Query (v5)**, **React Hook Form**, **Zod**                            | Declarative data fetching, schema-based client validation, centralized Query Keys.       |
 | **Backend**          | **NestJS (v11)**, **Express**, **TypeScript**                                          | Structured controller/service architecture, guards, pipes, global validation.            |
 | **Database & ORM**   | **Drizzle ORM**, **PostgreSQL (v18)**, **Docker Compose**                              | Fully type-safe database queries, auto-generated migrations, and quick containerization. |
