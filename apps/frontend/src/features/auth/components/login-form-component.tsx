@@ -43,20 +43,25 @@ export const LoginForm = () => {
       navigate("/dashboard");
     },
     onError: (error: ApiError) => {
-      if (error.code === AUTH_ERROR_CODES.INVALID_CREDENTIALS) {
-        form.setError("email", {
-          message: "Email or password incorrect",
-        });
-        form.setError("password", {
-          message: "Email or password incorrect",
-        });
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description:
-            error.message || "Something went wrong. Please try again.",
-        });
+      switch (error.code) {
+        case AUTH_ERROR_CODES.USER_NOT_FOUND:
+          form.setError("email", {
+            message: "Email not registered",
+          });
+          break;
+        case AUTH_ERROR_CODES.INVALID_CREDENTIALS:
+          form.setError("password", {
+            message: "Invalid password",
+          });
+          break;
+        default:
+          toast({
+            variant: "destructive",
+            title: "Error",
+            description:
+              error.message || "Something went wrong. Please try again.",
+          });
+          break;
       }
     },
   });

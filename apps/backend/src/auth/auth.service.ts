@@ -51,7 +51,7 @@ export class AuthService {
     const user = existingUsers[0];
 
     if (!user) {
-      throw new BadRequestException({ code: 'INVALID_CREDENTIALS' });
+      throw new BadRequestException({ code: 'USER_NOT_FOUND' });
     }
 
     const isPasswordValid = await bcrypt.compare(dto.password, user.password);

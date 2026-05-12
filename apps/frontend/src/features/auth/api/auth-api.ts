@@ -61,3 +61,24 @@ export const getMe = async () => {
 
   return response.json();
 };
+
+export const logoutUser = async () => {
+  const response = await fetch(`${CONFIG.apiUrl}/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw error;
+  }
+
+  if (response.status === HTTP_STATUS.OK) {
+    return null;
+  }
+
+  return response.json();
+};

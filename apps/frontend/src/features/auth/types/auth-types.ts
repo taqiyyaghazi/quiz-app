@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 export const AUTH_ERROR_CODES = {
+  USER_NOT_FOUND: "USER_NOT_FOUND",
   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
   EMAIL_ALREADY_REGISTERED: "EMAIL_ALREADY_REGISTERED",
 } as const;
@@ -30,4 +31,10 @@ export interface ApiError {
   message?: string;
   code?: AuthErrorCode | string;
   statusCode?: number;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
 }

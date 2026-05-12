@@ -47,6 +47,12 @@ export class AuthController {
     });
   }
 
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(@Res({ passthrough: true }) res: Response): Promise<void> {
+    res.clearCookie(authConstants.cookieName);
+  }
+
   @Get('me')
   @UseGuards(JwtAuthGuard)
   async getMe(@Req() req: AuthenticatedRequest) {
