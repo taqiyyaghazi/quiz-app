@@ -13,7 +13,12 @@ import {
 } from "@/components/ui/form-component";
 import { Input } from "@/components/ui/input-component";
 import { useToast } from "@/hooks/use-toast";
-import { loginSchema, LoginValues, ApiError, AUTH_ERROR_CODES } from "../types/auth-types";
+import {
+  loginSchema,
+  LoginValues,
+  ApiError,
+  AUTH_ERROR_CODES,
+} from "../types/auth-types";
 import { loginUser } from "../api/auth-api";
 
 export const LoginForm = () => {
@@ -28,7 +33,7 @@ export const LoginForm = () => {
     },
   });
 
-  const mutation = useMutation<any, ApiError, LoginValues>({
+  const mutation = useMutation<null, ApiError, LoginValues>({
     mutationFn: loginUser,
     onSuccess: () => {
       toast({
@@ -49,7 +54,8 @@ export const LoginForm = () => {
         toast({
           variant: "destructive",
           title: "Error",
-          description: error.message || "Something went wrong. Please try again.",
+          description:
+            error.message || "Something went wrong. Please try again.",
         });
       }
     },
@@ -88,11 +94,7 @@ export const LoginForm = () => {
             </FormItem>
           )}
         />
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={mutation.isPending}
-        >
+        <Button type="submit" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? "Logging in..." : "Log in"}
         </Button>
       </form>

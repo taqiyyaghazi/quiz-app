@@ -9,7 +9,8 @@ export default function DashboardPage() {
           Dashboard
         </h1>
         <p className="mt-4 text-slate-600">
-          Welcome to your dashboard. Here you can manage your quizzes and view your progress.
+          Welcome to your dashboard. Here you can manage your quizzes and view
+          your progress.
         </p>
       </main>
     </div>

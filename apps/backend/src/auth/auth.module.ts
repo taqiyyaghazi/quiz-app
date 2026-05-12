@@ -11,9 +11,12 @@ import { jwtConstants } from './constants';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>(jwtConstants.accessTokenKey) || jwtConstants.defaultSecret,
-        signOptions: { 
-          expiresIn: (configService.get<string>(jwtConstants.expiresInKey) || jwtConstants.defaultExpiresIn) as number | StringValue
+        secret:
+          configService.get<string>(jwtConstants.accessTokenKey) ||
+          jwtConstants.defaultSecret,
+        signOptions: {
+          expiresIn: (configService.get<string>(jwtConstants.expiresInKey) ||
+            jwtConstants.defaultExpiresIn) as number | StringValue,
         },
       }),
       inject: [ConfigService],

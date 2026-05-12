@@ -9,4 +9,3 @@ export const authConstants = {
   cookieName: 'accessToken',
   cookieMaxAge: 60 * 60 * 1000, // 1 hour in ms
 };
-

@@ -13,7 +13,12 @@ import {
 } from "@/components/ui/form-component";
 import { Input } from "@/components/ui/input-component";
 import { useToast } from "@/hooks/use-toast";
-import { registerSchema, RegisterValues, ApiError, AUTH_ERROR_CODES } from "../types/auth-types";
+import {
+  registerSchema,
+  RegisterValues,
+  ApiError,
+  AUTH_ERROR_CODES,
+} from "../types/auth-types";
 import { registerUser } from "../api/auth-api";
 
 export const RegisterForm = () => {
@@ -29,7 +34,7 @@ export const RegisterForm = () => {
     },
   });
 
-  const mutation = useMutation<any, ApiError, RegisterValues>({
+  const mutation = useMutation<null, ApiError, RegisterValues>({
     mutationFn: registerUser,
     onSuccess: () => {
       toast({
@@ -47,7 +52,8 @@ export const RegisterForm = () => {
         toast({
           variant: "destructive",
           title: "Error",
-          description: error.message || "Something went wrong. Please try again.",
+          description:
+            error.message || "Something went wrong. Please try again.",
         });
       }
     },
@@ -99,11 +105,7 @@ export const RegisterForm = () => {
             </FormItem>
           )}
         />
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={mutation.isPending}
-        >
+        <Button type="submit" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? "Registering..." : "Register"}
         </Button>
 

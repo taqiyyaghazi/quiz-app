@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "start": "vite preview",
-    "lint": "eslint . --fix",
+    "lint": "eslint src --fix",
     "preview": "vite preview"
   },
   "dependencies": {
