@@ -1,27 +1,39 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AppModule } from './app.module';
+import { configureApp } from './app';
 import { configConstants } from './config/constants';
-import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const configService = app.get(ConfigService);
+  const logger = new Logger('Bootstrap');
 
-  const frontendUrl =
-    configService.get<string>(configConstants.frontendUrl.key) ??
-    configConstants.frontendUrl.default;
-  const port =
-    configService.get<number>(configConstants.port.key) ??
-    configConstants.port.default;
+  try {
+    const app = await NestFactory.create(AppModule);
 
-  app.enableCors({
-    origin: frontendUrl,
-    credentials: true,
-  });
-  app.use(cookieParser());
-  app.useGlobalPipes(new ValidationPipe());
-  await app.listen(port);
+    // Resilience: Enable NestJS graceful shutdown hooks
+    app.enableShutdownHooks();
+
+    // Configure global middlewares, filters, validation, etc.
+    await configureApp(app);
+
+    const configService = app.get(ConfigService);
+    const port =
+      configService.get<number>(configConstants.port.key) ??
+      configConstants.port.default;
+
+    await app.listen(port);
+
+    logger.log(
+      `🚀 Quiz App Backend successfully running at http://localhost:${port}`,
+    );
+    logger.log(
+      `📄 Swagger API documentation available at http://localhost:${port}/api/docs`,
+    );
+  } catch (error) {
+    logger.error('❌ Critical error during application bootstrap:', error);
+    process.exit(1);
+  }
 }
+
 bootstrap();

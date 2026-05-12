@@ -41,16 +41,20 @@ export class AuthController {
   ): Promise<void> {
     const { accessToken } = await this.authService.login(dto);
 
-    res.cookie(authConstants.cookieName, accessToken, {
-      httpOnly: true,
-      maxAge: authConstants.cookieMaxAge,
-    });
+    res.cookie(
+      authConstants.cookieName,
+      accessToken,
+      authConstants.getCookieOptions(),
+    );
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   async logout(@Res({ passthrough: true }) res: Response): Promise<void> {
-    res.clearCookie(authConstants.cookieName);
+    const clearCookieOptions = { ...authConstants.getCookieOptions() };
+    delete clearCookieOptions.maxAge;
+
+    res.clearCookie(authConstants.cookieName, clearCookieOptions);
   }
 
   @Get('me')

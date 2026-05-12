@@ -1,0 +1,48 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { configConstants } from './config/constants';
+import { Environment } from './config/env.validation';
+
+export async function configureApp(
+  app: INestApplication,
+): Promise<INestApplication> {
+  const configService = app.get(ConfigService);
+  const nodeEnv =
+    configService.get<string>('NODE_ENV') ?? Environment.Development;
+
+  app.use(helmet());
+
+  const frontendUrlRaw =
+    configService.get<string>(configConstants.frontendUrl.key) ??
+    configConstants.frontendUrl.default;
+  const allowedOrigins = frontendUrlRaw.includes(',')
+    ? frontendUrlRaw.split(',').map((url) => url.trim())
+    : frontendUrlRaw;
+
+  app.enableCors({
+    origin: allowedOrigins,
+    credentials: true,
+  });
+
+  app.useGlobalFilters(new GlobalExceptionFilter());
+  app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
+  app.use(cookieParser());
+
+  // Swagger setup, only enabled in non-production environments
+  if (nodeEnv !== Environment.Production) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Quiz App API')
+      .setDescription('Dokumentasi API untuk Quiz App Backend')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document);
+  }
+
+  return app;
+}
