@@ -11,7 +11,10 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       retry: (failureCount, error: unknown) => {
-        const err = error as { status?: number; statusCode?: number } | null | undefined;
+        const err = error as
+          | { status?: number; statusCode?: number }
+          | null
+          | undefined;
         const status = err?.status ?? err?.statusCode;
         if (status === 401 || status === 404) return false;
         return failureCount < 3;
@@ -30,4 +33,3 @@ createRoot(document.getElementById("root")!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
-

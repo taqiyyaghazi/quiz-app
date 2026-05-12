@@ -5,7 +5,9 @@ import { LoadingScreen } from "./components/loading-screen-component";
 
 const LoginPage = lazy(() => import("./pages/auth/login-page-component"));
 const RegisterPage = lazy(() => import("./pages/auth/register-page-component"));
-const DashboardPage = lazy(() => import("./pages/dashboard/dashboard-page-component"));
+const DashboardPage = lazy(
+  () => import("./pages/dashboard/dashboard-page-component"),
+);
 
 function App() {
   return (
@@ -24,4 +26,3 @@ function App() {
 }
 
 export default App;
-

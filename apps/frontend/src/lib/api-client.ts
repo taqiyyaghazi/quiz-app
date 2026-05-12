@@ -6,7 +6,7 @@ interface ApiClientOptions extends Omit<RequestInit, "body"> {
 
 export async function apiClient<T>(
   endpoint: string,
-  options: ApiClientOptions = {}
+  options: ApiClientOptions = {},
 ): Promise<T> {
   const { body, headers, ...customConfig } = options;
 

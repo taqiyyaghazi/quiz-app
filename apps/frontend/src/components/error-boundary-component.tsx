@@ -1,5 +1,11 @@
 import { Component, ErrorInfo, ReactNode } from "react";
-import { AlertCircle, RefreshCw, Home, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  AlertCircle,
+  RefreshCw,
+  Home,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -79,7 +85,8 @@ export class ErrorBoundary extends Component<Props, State> {
                   Oops, Something Went Wrong!
                 </h2>
                 <p className="text-sm text-slate-500 max-w-md mx-auto">
-                  An unexpected error occurred, and this page could not be displayed correctly.
+                  An unexpected error occurred, and this page could not be
+                  displayed correctly.
                 </p>
               </div>
 
