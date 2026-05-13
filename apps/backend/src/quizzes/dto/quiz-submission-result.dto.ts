@@ -47,6 +47,31 @@ export class QuizAttemptAnswerResultDto {
   correctOptionId?: string;
 }
 
+export class AiInsightDto {
+  @ApiProperty({ example: 'strongest', description: 'Type of insight' })
+  @IsString()
+  @IsNotEmpty()
+  type!: string;
+
+  @ApiProperty({ example: 'JavaScript Wizard', description: 'Insight title' })
+  @IsString()
+  @IsNotEmpty()
+  title!: string;
+
+  @ApiProperty({
+    example: 'You scored 100% in JS. Great job!',
+    description: 'Detailed insight content',
+  })
+  @IsString()
+  @IsNotEmpty()
+  content!: string;
+
+  @ApiProperty({ example: 'Trophy', description: 'Icon name', required: false })
+  @IsString()
+  @IsOptional()
+  icon?: string;
+}
+
 export class QuizSubmissionResultDto {
   @ApiProperty({
     example: '550e8400-e29b-41d4-a716-446655440099',
@@ -116,4 +141,14 @@ export class QuizSubmissionResultDto {
   @ValidateNested({ each: true })
   @Type(() => CategoryPerformanceDto)
   categoryPerformance?: CategoryPerformanceDto[];
+
+  @ApiProperty({
+    type: [AiInsightDto],
+    description: 'AI-generated insights for the attempt',
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => AiInsightDto)
+  aiInsights?: AiInsightDto[];
 }

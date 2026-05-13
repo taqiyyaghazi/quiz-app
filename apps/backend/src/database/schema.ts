@@ -67,3 +67,15 @@ export const quizAttemptAnswers = pgTable('quiz_attempt_answers', {
     .notNull(),
   isCorrect: boolean('is_correct').notNull(),
 });
+
+export const aiInsights = pgTable('ai_insights', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  attemptId: uuid('attempt_id')
+    .references(() => quizAttempts.id, { onDelete: 'cascade' })
+    .notNull(),
+  type: varchar('type', { length: 50 }).notNull(),
+  title: varchar('title', { length: 255 }).notNull(),
+  content: text('content').notNull(),
+  icon: varchar('icon', { length: 50 }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});

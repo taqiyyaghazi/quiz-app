@@ -14,11 +14,13 @@ import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import { QuizSubmitResponseDto } from './dto/quiz-submit-response.dto';
 import { QuizAttemptDetailsDto } from './dto/quiz-attempt-details.dto';
 import { QuizAttemptItemDto } from './dto/quiz-attempt-item.dto';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class QuizzesService {
   constructor(
     @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   private getPerformanceCategory(
@@ -278,6 +280,13 @@ export class QuizzesService {
       };
     });
 
+    // Trigger AI insights generation in the background
+    this.eventEmitter.emit('quiz.submitted', {
+      attemptId: result.attemptId,
+      userId,
+      quizId,
+    });
+
     return result;
   }
 
@@ -365,6 +374,18 @@ export class QuizzesService {
       }),
     );
 
+    // Fetch AI insights if they exist
+    const aiInsights = await this.db
+      .select({
+        id: schema.aiInsights.id,
+        type: schema.aiInsights.type,
+        title: schema.aiInsights.title,
+        content: schema.aiInsights.content,
+        icon: schema.aiInsights.icon,
+      })
+      .from(schema.aiInsights)
+      .where(eq(schema.aiInsights.attemptId, attemptId));
+
     return {
       result: {
         attemptId: attempt.id,
@@ -378,6 +399,7 @@ export class QuizzesService {
           totalQuestionsCount,
         ),
         categoryPerformance,
+        aiInsights: aiInsights.length > 0 ? aiInsights : undefined,
       },
       quizDetail,
     };

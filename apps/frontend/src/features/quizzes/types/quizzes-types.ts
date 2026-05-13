@@ -52,6 +52,14 @@ export interface CategoryPerformance {
   percentage: number;
 }
 
+export interface AiInsight {
+  id: string;
+  type: string;
+  title: string;
+  content: string;
+  icon?: string;
+}
+
 export interface QuizSubmissionResult {
   attemptId: string;
   quizId: string;
@@ -61,6 +69,7 @@ export interface QuizSubmissionResult {
   answers: QuizAttemptAnswerResult[];
   performanceCategory: string;
   categoryPerformance?: CategoryPerformance[];
+  aiInsights?: AiInsight[];
 }
 
 export interface QuizSubmitResponse {

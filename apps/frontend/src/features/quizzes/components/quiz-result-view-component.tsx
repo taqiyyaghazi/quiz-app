@@ -28,6 +28,8 @@ import {
 } from "recharts";
 import { QuizDetail, QuizSubmissionResult } from "../types/quizzes-types";
 
+import { InsightCardsComponent } from "./insight-cards-component";
+
 interface QuizResultViewProps {
   result: QuizSubmissionResult;
   quizDetail: QuizDetail;
@@ -144,6 +146,9 @@ export function QuizResultView({
           </div>
         </div>
       </div>
+
+      {/* AI Insights Section */}
+      <InsightCardsComponent insights={result.aiInsights} />
       
       {/* Category Performance Chart */}
       {result.categoryPerformance && result.categoryPerformance.length > 0 && (
@@ -175,8 +180,8 @@ export function QuizResultView({
                 <Tooltip 
                   cursor={{ fill: '#f8fafc' }}
                   content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const data = payload[0].payload;
+                    const data = payload?.[0]?.payload;
+                    if (active && data) {
                       return (
                         <div className="bg-white p-3 border border-slate-100 shadow-xl rounded-xl">
                           <p className="text-xs font-bold text-slate-900 mb-1">{data.categoryName}</p>
