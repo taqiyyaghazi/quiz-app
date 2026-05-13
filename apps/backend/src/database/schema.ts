@@ -21,3 +21,14 @@ export const quizzes = pgTable('quizzes', {
   duration: integer('duration').default(10).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+export const questions = pgTable('questions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  quizId: uuid('quiz_id')
+    .references(() => quizzes.id, { onDelete: 'cascade' })
+    .notNull(),
+  content: text('content').notNull(),
+  category: varchar('category', { length: 255 }).notNull(),
+  pointValue: integer('point_value').default(10).notNull(),
+});
+

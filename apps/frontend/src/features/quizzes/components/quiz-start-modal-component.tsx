@@ -9,7 +9,6 @@ import {
   X,
   AlertCircle,
   HelpCircle,
-  Award,
   ArrowRight,
 } from "lucide-react";
 
@@ -129,7 +128,7 @@ export function QuizStartModal({
           </p>
 
           {/* Metadata Metrics grid */}
-          <div className="mt-6 grid grid-cols-3 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/50 p-3 text-center border border-slate-100/50">
               <Clock className="h-4 w-4 text-slate-500" />
               <span className="mt-1.5 text-xs font-semibold text-slate-700">
@@ -140,16 +139,9 @@ export function QuizStartModal({
             <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/50 p-3 text-center border border-slate-100/50">
               <HelpCircle className="h-4 w-4 text-slate-500" />
               <span className="mt-1.5 text-xs font-semibold text-slate-700">
-                10 Questions
+                {activeQuiz.questionsCount} Questions
               </span>
               <span className="text-[10px] text-slate-400">Total Items</span>
-            </div>
-            <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/50 p-3 text-center border border-slate-100/50">
-              <Award className="h-4 w-4 text-slate-500" />
-              <span className="mt-1.5 text-xs font-semibold text-slate-700">
-                70% Score
-              </span>
-              <span className="text-[10px] text-slate-400">To Pass</span>
             </div>
           </div>
 

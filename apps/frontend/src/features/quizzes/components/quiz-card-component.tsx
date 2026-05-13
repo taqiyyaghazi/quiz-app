@@ -38,7 +38,7 @@ export function QuizCard({ quiz, onTakeQuiz }: QuizCardProps) {
             <Clock className="h-3.5 w-3.5" />
             {quiz.duration} Mins
           </span>
-          <span>10 Questions</span>
+          <span>{quiz.questionsCount} Questions</span>
         </div>
 
         <Button

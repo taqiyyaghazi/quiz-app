@@ -4,4 +4,5 @@ export interface Quiz {
   description: string;
   duration: number;
   createdAt: string;
+  questionsCount: number;
 }

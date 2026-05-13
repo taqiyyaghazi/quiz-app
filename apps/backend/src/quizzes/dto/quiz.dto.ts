@@ -50,4 +50,13 @@ export class QuizDto {
   @IsDate()
   @IsNotEmpty()
   createdAt!: Date;
+
+  @ApiProperty({
+    example: 5,
+    description: 'The total number of questions in this quiz',
+  })
+  @IsInt()
+  @Min(0)
+  @IsNotEmpty()
+  questionsCount!: number;
 }
