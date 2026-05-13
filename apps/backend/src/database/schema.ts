@@ -5,6 +5,7 @@ import {
   text,
   timestamp,
   integer,
+  boolean,
 } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
@@ -32,3 +33,11 @@ export const questions = pgTable('questions', {
   pointValue: integer('point_value').default(10).notNull(),
 });
 
+export const options = pgTable('options', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  questionId: uuid('question_id')
+    .references(() => questions.id, { onDelete: 'cascade' })
+    .notNull(),
+  content: text('content').notNull(),
+  isCorrect: boolean('is_correct').default(false).notNull(),
+});

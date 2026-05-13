@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { ProtectedRoute } from "./components/protected-route-component";
 import { LoadingScreen } from "./components/loading-screen-component";
 
@@ -8,20 +8,39 @@ const RegisterPage = lazy(() => import("./pages/auth/register-page-component"));
 const DashboardPage = lazy(
   () => import("./pages/dashboard/dashboard-page-component"),
 );
+const QuizDetailPage = lazy(
+  () => import("./pages/quiz/quiz-detail-page-component"),
+);
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <LoginPage />,
+  },
+  {
+    path: "/auth/register",
+    element: <RegisterPage />,
+  },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        path: "/dashboard",
+        element: <DashboardPage />,
+      },
+      {
+        path: "/quiz/:id",
+        element: <QuizDetailPage />,
+      },
+    ],
+  },
+]);
 
 function App() {
   return (
-    <BrowserRouter>
-      <Suspense fallback={<LoadingScreen message="Loading page..." />}>
-        <Routes>
-          <Route path="/" element={<LoginPage />} />
-          <Route path="/auth/register" element={<RegisterPage />} />
-          <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-          </Route>
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <Suspense fallback={<LoadingScreen message="Loading page..." />}>
+      <RouterProvider router={router} />
+    </Suspense>
   );
 }
 

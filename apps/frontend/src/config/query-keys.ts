@@ -4,6 +4,7 @@ export const QUERY_KEYS = {
   },
   quizzes: {
     list: () => ["quizzes", "list"] as const,
+    detail: (id: string) => ["quizzes", "detail", id] as const,
   },
 } as const;
 

@@ -6,6 +6,9 @@
     "NODE_ENV",
     "DATABASE_URL"
   ],
+  "globalEnv": [
+    "DEV"
+  ],
   "tasks": {
     "build": {
       "dependsOn": [

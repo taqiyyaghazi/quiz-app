@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuizzes } from "../hooks/use-quizzes";
 import { QuizCard } from "./quiz-card-component";
 import { QuizListSkeleton } from "./quiz-list-skeleton-component";
@@ -11,6 +12,7 @@ import { AlertCircle, Inbox, RotateCcw } from "lucide-react";
 export function QuizList() {
   const { data: quizzes, isLoading, isError, error, refetch } = useQuizzes();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [selectedQuiz, setSelectedQuiz] = useState<Quiz | null>(null);
 
   const handleTakeQuiz = (quiz: Quiz) => {
@@ -23,6 +25,7 @@ export function QuizList() {
       title: "🚀 Starting Quiz!",
       description: `Preparing your exam for "${quiz.title}". Get ready to showcase your expertise!`,
     });
+    navigate(`/quiz/${quiz.id}`);
   };
 
   if (isLoading) {

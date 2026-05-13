@@ -108,7 +108,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </div>
 
               {/* Developer Debug Details Panel */}
-              {this.state.error && (
+              {import.meta.env.DEV && this.state.error && (
                 <div className="pt-4 border-t border-slate-100">
                   <button
                     onClick={this.toggleDetails}
