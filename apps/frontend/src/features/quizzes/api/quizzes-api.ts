@@ -1,4 +1,3 @@
-import { CONFIG } from "@/config";
 import { apiClient } from "@/lib/api-client";
 import {
   Quiz,
@@ -55,16 +54,7 @@ export const downloadQuizReport = async (
   quizId: string,
   attemptId: string,
 ): Promise<Blob> => {
-  const response = await fetch(
-    `${CONFIG.apiUrl}/quizzes/${quizId}/attempts/${attemptId}/download`,
-    {
-      credentials: "include",
-    },
-  );
-
-  if (!response.ok) {
-    throw new Error("Failed to download PDF report");
-  }
-
-  return response.blob();
+  return apiClient<Blob>(`/quizzes/${quizId}/attempts/${attemptId}/download`, {
+    responseType: "blob",
+  });
 };

@@ -34,7 +34,7 @@ export function QuizResultChart({ categoryPerformance }: QuizResultChartProps) {
           >
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
             <XAxis 
-              dataKey="category" 
+              dataKey="categoryName" 
               axisLine={false} 
               tickLine={false} 
               tick={{ fill: '#64748b', fontSize: 12, fontWeight: 500 }}

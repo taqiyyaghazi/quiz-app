@@ -35,7 +35,7 @@ export function Navbar() {
   return (
     <nav className="border-b bg-white">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link to="/" className="text-xl font-bold tracking-tight">
+        <Link id="nav-logo" to="/" className="text-xl font-bold tracking-tight">
           QuizApp
         </Link>
 
@@ -50,6 +50,7 @@ export function Navbar() {
                 <span className="text-xs text-slate-500">{user.email}</span>
               </div>
               <Button
+                id="nav-logout-desktop"
                 variant="outline"
                 onClick={handleLogout}
                 disabled={logoutMutation.isPending}
@@ -82,6 +83,7 @@ export function Navbar() {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
+                    id="nav-logout-mobile"
                     className="text-red-600 cursor-pointer focus:text-red-600 focus:bg-red-50"
                     onClick={handleLogout}
                     disabled={logoutMutation.isPending}

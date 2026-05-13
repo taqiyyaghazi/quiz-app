@@ -1,93 +1,118 @@
-export interface Quiz {
-  id: string;
-  title: string;
-  description: string;
-  duration: number;
-  createdAt: string;
-  questionsCount: number;
-}
+import * as z from "zod";
 
-export interface Option {
-  id: string;
-  content: string;
-}
+export const optionSchema = z.object({
+  id: z.string(),
+  content: z.string(),
+});
 
-export interface Question {
-  id: string;
-  content: string;
-  category: string;
-  pointValue: number;
-  options: Option[];
-}
+export type Option = z.infer<typeof optionSchema>;
 
-export interface QuizDetail {
-  id: string;
-  title: string;
-  description: string;
-  duration: number;
-  createdAt: string;
-  questions: Question[];
-}
+export const questionSchema = z.object({
+  id: z.string(),
+  content: z.string(),
+  category: z.string(),
+  pointValue: z.number(),
+  options: z.array(optionSchema),
+});
 
-export interface AnswerSubmission {
-  questionId: string;
-  optionId: string;
-}
+export type Question = z.infer<typeof questionSchema>;
 
-export interface SubmitQuizPayload {
-  answers: AnswerSubmission[];
-}
+export const quizSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  duration: z.number(),
+  createdAt: z.string(),
+  questionsCount: z.number(),
+});
 
-export interface QuizAttemptAnswerResult {
-  questionId: string;
-  optionId: string;
-  isCorrect: boolean;
-  correctOptionId?: string;
-}
+export type Quiz = z.infer<typeof quizSchema>;
 
-export interface CategoryPerformance {
-  categoryName: string;
-  score: number;
-  totalPossibleScore: number;
-  percentage: number;
-}
+export const quizDetailSchema = quizSchema.extend({
+  questions: z.array(questionSchema),
+});
 
-export interface AiInsight {
-  id: string;
-  type: string;
-  title: string;
-  content: string;
-  icon?: string;
-}
+export type QuizDetail = z.infer<typeof quizDetailSchema>;
 
-export interface QuizSubmissionResult {
-  attemptId: string;
-  quizId: string;
-  userId: string;
-  totalScore: number;
-  completedAt: string;
-  answers: QuizAttemptAnswerResult[];
-  performanceCategory: string;
-  categoryPerformance?: CategoryPerformance[];
-  aiInsights?: AiInsight[];
-}
+export const answerSubmissionSchema = z.object({
+  questionId: z.string(),
+  optionId: z.string(),
+});
 
-export interface QuizSubmitResponse {
-  attemptId: string;
-}
+export type AnswerSubmission = z.infer<typeof answerSubmissionSchema>;
 
-export interface QuizAttemptDetails {
-  result: QuizSubmissionResult;
-  quizDetail: QuizDetail;
-}
+export const submitQuizPayloadSchema = z.object({
+  answers: z.array(answerSubmissionSchema),
+});
 
-export interface QuizAttemptItem {
-  id: string;
-  quizId: string;
-  userId: string;
-  totalScore: number;
-  completedAt: string;
-  correctAnswersCount: number;
-  totalQuestionsCount: number;
-  performanceCategory: string;
-}
+export type SubmitQuizPayload = z.infer<typeof submitQuizPayloadSchema>;
+
+export const quizAttemptAnswerResultSchema = z.object({
+  questionId: z.string(),
+  optionId: z.string(),
+  isCorrect: z.boolean(),
+  correctOptionId: z.string().optional(),
+});
+
+export type QuizAttemptAnswerResult = z.infer<
+  typeof quizAttemptAnswerResultSchema
+>;
+
+export const categoryPerformanceSchema = z.object({
+  categoryName: z.string(),
+  score: z.number(),
+  totalPossibleScore: z.number(),
+  percentage: z.number(),
+});
+
+export type CategoryPerformance = z.infer<typeof categoryPerformanceSchema>;
+
+export const aiInsightSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  title: z.string(),
+  content: z.string(),
+  icon: z.string().optional(),
+});
+
+export type AiInsight = z.infer<typeof aiInsightSchema>;
+
+export const quizSubmissionResultSchema = z.object({
+  attemptId: z.string(),
+  quizId: z.string(),
+  userId: z.string(),
+  totalScore: z.number(),
+  completedAt: z.string(),
+  answers: z.array(quizAttemptAnswerResultSchema),
+  performanceCategory: z.string(),
+  categoryPerformance: z.array(categoryPerformanceSchema).optional(),
+  aiInsights: z.array(aiInsightSchema).optional(),
+});
+
+export type QuizSubmissionResult = z.infer<typeof quizSubmissionResultSchema>;
+
+export const quizSubmitResponseSchema = z.object({
+  attemptId: z.string(),
+});
+
+export type QuizSubmitResponse = z.infer<typeof quizSubmitResponseSchema>;
+
+export const quizAttemptDetailsSchema = z.object({
+  result: quizSubmissionResultSchema,
+  quizDetail: quizDetailSchema,
+});
+
+export type QuizAttemptDetails = z.infer<typeof quizAttemptDetailsSchema>;
+
+export const quizAttemptItemSchema = z.object({
+  id: z.string(),
+  quizId: z.string(),
+  userId: z.string(),
+  totalScore: z.number(),
+  completedAt: z.string(),
+  correctAnswersCount: z.number(),
+  totalQuestionsCount: z.number(),
+  performanceCategory: z.string(),
+});
+
+export type QuizAttemptItem = z.infer<typeof quizAttemptItemSchema>;

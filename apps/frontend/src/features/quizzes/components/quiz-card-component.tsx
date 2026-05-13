@@ -46,6 +46,7 @@ export function QuizCard({ quiz, onTakeQuiz }: QuizCardProps) {
 
         <div className="flex items-center gap-2">
           <Button
+            id={`btn-attempt-history-${quiz.id}`}
             onClick={() => navigate(`/quiz/${quiz.id}/attempt`)}
             variant="outline"
             size="icon"
@@ -55,6 +56,7 @@ export function QuizCard({ quiz, onTakeQuiz }: QuizCardProps) {
             <History className="h-4 w-4" />
           </Button>
           <Button
+            id={`btn-take-quiz-${quiz.id}`}
             onClick={() => onTakeQuiz?.(quiz)}
             variant="outline"
             className="w-full font-medium transition-all duration-300 hover:bg-slate-950 hover:text-white"

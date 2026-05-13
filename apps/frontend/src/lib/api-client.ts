@@ -2,13 +2,14 @@ import { CONFIG, HTTP_STATUS } from "@/config";
 
 interface ApiClientOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
+  responseType?: "json" | "blob";
 }
 
 export async function apiClient<T>(
   endpoint: string,
   options: ApiClientOptions = {},
 ): Promise<T> {
-  const { body, headers, ...customConfig } = options;
+  const { body, headers, responseType = "json", ...customConfig } = options;
 
   const config: RequestInit = {
     method: body ? "POST" : "GET",
@@ -31,6 +32,10 @@ export async function apiClient<T>(
       message: "An unexpected error occurred.",
     }));
     throw error;
+  }
+
+  if (responseType === "blob") {
+    return (await response.blob()) as unknown as T;
   }
 
   if (

@@ -47,6 +47,7 @@ export function QuizList() {
             : "An unexpected network or server error occurred. Please try again."}
         </p>
         <Button
+          id="btn-retry-quizzes"
           onClick={() => refetch()}
           variant="outline"
           className="mt-6 gap-2 border-slate-200 hover:bg-slate-50"
@@ -72,6 +73,7 @@ export function QuizList() {
           or refresh the list.
         </p>
         <Button
+          id="btn-refresh-quizzes"
           onClick={() => refetch()}
           variant="outline"
           className="mt-6 gap-2 border-slate-200 hover:bg-slate-50"
