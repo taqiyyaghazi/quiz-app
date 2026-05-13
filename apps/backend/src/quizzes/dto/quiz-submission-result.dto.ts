@@ -10,6 +10,7 @@ import {
   IsOptional,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { CategoryPerformanceDto } from './category-performance.dto';
 
 export class QuizAttemptAnswerResultDto {
   @ApiProperty({
@@ -105,4 +106,14 @@ export class QuizSubmissionResultDto {
   @IsString()
   @IsNotEmpty()
   performanceCategory!: string;
+
+  @ApiProperty({
+    type: [CategoryPerformanceDto],
+    description: 'Performance breakdown across different categories',
+    required: false,
+  })
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => CategoryPerformanceDto)
+  categoryPerformance?: CategoryPerformanceDto[];
 }

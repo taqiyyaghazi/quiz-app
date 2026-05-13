@@ -333,6 +333,38 @@ export class QuizzesService {
     const correctAnswersCount = answers.filter((a) => a.isCorrect).length;
     const totalQuestionsCount = answers.length;
 
+    // Calculate category-wise performance
+    const categoryStats: Record<
+      string,
+      { score: number; totalPossibleScore: number }
+    > = {};
+
+    for (const question of quizDetail.questions) {
+      const category = question.category || 'General';
+      const userAnswer = answers.find((a) => a.questionId === question.id);
+
+      if (!categoryStats[category]) {
+        categoryStats[category] = { score: 0, totalPossibleScore: 0 };
+      }
+
+      categoryStats[category].totalPossibleScore += question.pointValue;
+      if (userAnswer?.isCorrect) {
+        categoryStats[category].score += question.pointValue;
+      }
+    }
+
+    const categoryPerformance = Object.entries(categoryStats).map(
+      ([categoryName, stats]) => ({
+        categoryName,
+        score: stats.score,
+        totalPossibleScore: stats.totalPossibleScore,
+        percentage:
+          stats.totalPossibleScore > 0
+            ? Math.round((stats.score / stats.totalPossibleScore) * 100)
+            : 0,
+      }),
+    );
+
     return {
       result: {
         attemptId: attempt.id,
@@ -345,6 +377,7 @@ export class QuizzesService {
           correctAnswersCount,
           totalQuestionsCount,
         ),
+        categoryPerformance,
       },
       quizDetail,
     };

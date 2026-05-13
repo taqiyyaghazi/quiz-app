@@ -45,6 +45,13 @@ export interface QuizAttemptAnswerResult {
   correctOptionId?: string;
 }
 
+export interface CategoryPerformance {
+  categoryName: string;
+  score: number;
+  totalPossibleScore: number;
+  percentage: number;
+}
+
 export interface QuizSubmissionResult {
   attemptId: string;
   quizId: string;
@@ -53,6 +60,7 @@ export interface QuizSubmissionResult {
   completedAt: string;
   answers: QuizAttemptAnswerResult[];
   performanceCategory: string;
+  categoryPerformance?: CategoryPerformance[];
 }
 
 export interface QuizSubmitResponse {

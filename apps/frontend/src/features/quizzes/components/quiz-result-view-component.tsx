@@ -1,24 +1,32 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { QuizSubmissionResult, QuizDetail } from "../types/quizzes-types";
 import { Button } from "@/components/ui/button-component";
+import { cn } from "@/lib/utils";
 import {
   Award,
-  CheckCircle2,
-  XCircle,
-  Calendar,
   BarChart2,
-  HelpCircle,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   History,
-  Star,
-  Sparkles,
-  Trophy,
   Percent,
+  Sparkles,
+  Star,
+  Trophy,
+  XCircle
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from "recharts";
+import { QuizDetail, QuizSubmissionResult } from "../types/quizzes-types";
 
 interface QuizResultViewProps {
   result: QuizSubmissionResult;
@@ -136,6 +144,71 @@ export function QuizResultView({
           </div>
         </div>
       </div>
+      
+      {/* Category Performance Chart */}
+      {result.categoryPerformance && result.categoryPerformance.length > 0 && (
+        <div className="bg-white rounded-3xl border border-slate-100 p-8 shadow-sm mb-12">
+          <div className="flex items-center gap-2 mb-8">
+            <div className="h-8 w-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <BarChart2 className="h-4 w-4" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-900">Performance by Category</h2>
+          </div>
+          
+          <div className="h-[300px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={result.categoryPerformance}
+                layout="vertical"
+                margin={{ top: 5, right: 30, left: 40, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                <XAxis type="number" domain={[0, 100]} hide />
+                <YAxis 
+                  dataKey="categoryName" 
+                  type="category" 
+                  width={120} 
+                  axisLine={false} 
+                  tickLine={false}
+                  tick={{ fill: '#64748b', fontSize: 11, fontWeight: 600 }}
+                />
+                <Tooltip 
+                  cursor={{ fill: '#f8fafc' }}
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      const data = payload[0].payload;
+                      return (
+                        <div className="bg-white p-3 border border-slate-100 shadow-xl rounded-xl">
+                          <p className="text-xs font-bold text-slate-900 mb-1">{data.categoryName}</p>
+                          <p className="text-xs text-slate-500">
+                            Score: <span className="text-indigo-600 font-bold">{data.score}</span> / {data.totalPossibleScore}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            Accuracy: <span className="text-indigo-600 font-bold">{data.percentage}%</span>
+                          </p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Bar 
+                  dataKey="percentage" 
+                  radius={[0, 10, 10, 0]} 
+                  barSize={16}
+                >
+                  {result.categoryPerformance.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`} 
+                      fill={entry.percentage >= 80 ? '#10b981' : entry.percentage >= 50 ? '#f59e0b' : '#ef4444'} 
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       {/* Answers Section */}
       <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
@@ -222,8 +295,8 @@ export function QuizResultView({
                   <div className="px-6 pb-6 pt-2 ml-12">
                     <div className="space-y-2.5">
                       {question.options.map((option) => {
-                        const isSelected = userAnswer?.selectedOptionId === option.id;
-                        const isActualCorrect = option.isCorrect;
+                        const isSelected = userAnswer?.optionId === option.id;
+                        const isActualCorrect = userAnswer?.correctOptionId === option.id;
 
                         return (
                           <div

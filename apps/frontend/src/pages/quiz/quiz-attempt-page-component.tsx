@@ -13,7 +13,7 @@ export default function QuizAttemptPage() {
   }>();
   const navigate = useNavigate();
 
-  const { data, isLoading, isError, error, refetch } = useQuizAttempt({
+  const { data, isLoading, isError, error } = useQuizAttempt({
     quizId: quizId || "",
     attemptId: attemptId || "",
   });
