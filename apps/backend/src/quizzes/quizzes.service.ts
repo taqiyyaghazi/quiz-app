@@ -4,6 +4,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import PDFDocument from 'pdfkit';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { sql, eq, inArray, and } from 'drizzle-orm';
 import { DRIZZLE } from '../database/database.module';
@@ -332,15 +333,27 @@ export class QuizzesService {
       .from(schema.quizAttemptAnswers)
       .where(eq(schema.quizAttemptAnswers.attemptId, attemptId));
 
+    // Fetch correct option IDs for all questions in this quiz
+    const questionIds = quizDetail.questions.map((q) => q.id);
+    const correctOptions = questionIds.length > 0 
+      ? await this.db
+          .select({
+            id: schema.options.id,
+            questionId: schema.options.questionId,
+          })
+          .from(schema.options)
+          .where(and(inArray(schema.options.questionId, questionIds), eq(schema.options.isCorrect, true)))
+      : [];
+
     const answers = dbAnswers.map((ans) => ({
       questionId: ans.questionId,
       optionId: ans.optionId,
       isCorrect: ans.isCorrect,
-      correctOptionId: ans.isCorrect ? ans.optionId : undefined,
+      correctOptionId: correctOptions.find(o => o.questionId === ans.questionId)?.id,
     }));
 
     const correctAnswersCount = answers.filter((a) => a.isCorrect).length;
-    const totalQuestionsCount = answers.length;
+    const totalQuestionsCount = quizDetail.questions.length;
 
     // Calculate category-wise performance
     const categoryStats: Record<
@@ -451,5 +464,224 @@ export class QuizzesService {
         row.totalQuestionsCount,
       ),
     }));
+  }
+
+  async generateAttemptPdf(
+    quizId: string,
+    attemptId: string,
+    userId: string,
+  ): Promise<Buffer> {
+    const data = await this.getAttemptDetails(quizId, attemptId, userId);
+    const { result, quizDetail } = data;
+
+    const doc = new PDFDocument({ margin: 50, size: 'A4' });
+
+    return new Promise((resolve, reject) => {
+      const buffers: Buffer[] = [];
+      doc.on('data', buffers.push.bind(buffers));
+      doc.on('end', () => resolve(Buffer.concat(buffers)));
+      doc.on('error', reject);
+
+      // --- PDF CONTENT ---
+
+      // Header
+      doc
+        .fillColor('#4f46e5')
+        .fontSize(24)
+        .font('Helvetica-Bold')
+        .text('Quiz Performance Report', { align: 'center' });
+
+      doc.moveDown(0.5);
+      doc
+        .fillColor('#64748b')
+        .fontSize(10)
+        .font('Helvetica')
+        .text(`Attempted on ${new Date(result.completedAt).toLocaleString()}`, {
+          align: 'center',
+        });
+
+      doc.moveDown(2);
+
+      // Quiz Info Box
+      const boxY = doc.y;
+      doc
+        .roundedRect(50, boxY, 500, 80, 10)
+        .fillAndStroke('#f8fafc', '#e2e8f0');
+
+      doc.fillColor('#1e293b').fontSize(14).font('Helvetica-Bold');
+      doc.text(quizDetail.title, 70, boxY + 20);
+
+      doc.fillColor('#64748b').fontSize(10).font('Helvetica');
+      doc.text(quizDetail.description, 70, boxY + 40, { width: 460 });
+
+      doc.moveDown(5);
+
+      // Overall Score Section
+      const scoreY = doc.y;
+      const correctCount = result.answers.filter((a) => a.isCorrect).length;
+      const totalQuestions = quizDetail.questions.length;
+      const accuracy = Math.round((correctCount / totalQuestions) * 100);
+
+      // Score Card
+      doc
+        .roundedRect(50, scoreY, 150, 80, 10)
+        .fillAndStroke('#ffffff', '#e2e8f0');
+      doc.fillColor('#64748b').fontSize(8).font('Helvetica-Bold').text('TOTAL SCORE', 70, scoreY + 15);
+      doc.fillColor('#1e293b').fontSize(24).font('Helvetica-Bold').text(`${result.totalScore}`, 70, scoreY + 30);
+      
+      // Accuracy Card
+      doc
+        .roundedRect(225, scoreY, 150, 80, 10)
+        .fillAndStroke('#ffffff', '#e2e8f0');
+      doc.fillColor('#64748b').fontSize(8).font('Helvetica-Bold').text('ACCURACY', 245, scoreY + 15);
+      doc.fillColor('#1e293b').fontSize(24).font('Helvetica-Bold').text(`${accuracy}%`, 245, scoreY + 30);
+
+      // Category Card
+      const categoryColor = accuracy >= 80 ? '#10b981' : accuracy >= 50 ? '#f59e0b' : '#ef4444';
+      doc
+        .roundedRect(400, scoreY, 150, 80, 10)
+        .fillAndStroke('#ffffff', '#e2e8f0');
+      doc.fillColor('#64748b').fontSize(8).font('Helvetica-Bold').text('CATEGORY', 420, scoreY + 15);
+      doc.fillColor(categoryColor).fontSize(16).font('Helvetica-Bold').text(result.performanceCategory.toUpperCase(), 420, scoreY + 35);
+
+      doc.y = scoreY + 100;
+
+      // Category Performance Chart
+      if (result.categoryPerformance && result.categoryPerformance.length > 0) {
+        // Page break check for header
+        if (doc.y > doc.page.height - 100) doc.addPage();
+
+        doc.fillColor('#1e293b').fontSize(12).font('Helvetica-Bold').text('Performance by Category', 50, doc.y);
+        doc.moveDown(1);
+
+        result.categoryPerformance.forEach((cat) => {
+          // Page break check for each row
+          if (doc.y > doc.page.height - 60) {
+            doc.addPage();
+          }
+
+          const itemY = doc.y;
+          
+          // Category Name
+          doc.fillColor('#475569').fontSize(9).font('Helvetica').text(cat.categoryName, 50, itemY + 5, { width: 120 });
+          
+          // Background Bar
+          doc.roundedRect(180, itemY, 300, 12, 6).fill('#f1f5f9');
+          
+          // Progress Bar
+          const barWidth = (cat.percentage / 100) * 300;
+          const barColor = cat.percentage >= 80 ? '#10b981' : cat.percentage >= 50 ? '#f59e0b' : '#ef4444';
+          if (barWidth > 0) {
+            doc.roundedRect(180, itemY, barWidth, 12, 6).fill(barColor);
+          }
+          
+          // Percentage Text
+          doc.fillColor('#64748b').fontSize(8).font('Helvetica-Bold').text(`${cat.percentage}%`, 490, itemY + 3);
+
+          doc.y = itemY + 30;
+        });
+
+        doc.moveDown(1);
+      }
+
+      // AI Insights
+      if (result.aiInsights && result.aiInsights.length > 0) {
+        // Page break check for header
+        if (doc.y > doc.page.height - 100) doc.addPage();
+
+        doc.fillColor('#1e293b').fontSize(12).font('Helvetica-Bold').text('AI Personalized Insights', 50, doc.y);
+        doc.moveDown(1);
+
+        result.aiInsights.forEach((insight) => {
+          // Pre-calculate heights for card sizing
+          doc.font('Helvetica-Bold').fontSize(10);
+          const titleHeight = doc.heightOfString(insight.title, { width: 460 });
+          
+          doc.font('Helvetica').fontSize(9);
+          const contentHeight = doc.heightOfString(insight.content, { width: 460 });
+          
+          const cardPadding = 25;
+          const cardHeight = titleHeight + contentHeight + cardPadding;
+
+          // Page break check for card
+          if (doc.y + cardHeight > doc.page.height - 50) {
+            doc.addPage();
+          }
+
+          const insightY = doc.y;
+          doc.roundedRect(50, insightY, 500, cardHeight, 8).fillAndStroke('#f0f9ff', '#bae6fd');
+          
+          doc.fillColor('#0369a1').font('Helvetica-Bold').fontSize(10).text(insight.title, 70, insightY + 10);
+          doc.fillColor('#0c4a6e').font('Helvetica').fontSize(9).text(insight.content, 70, insightY + 10 + titleHeight + 5, { width: 460 });
+          
+          doc.y = insightY + cardHeight + 10;
+        });
+      }
+
+      // Answer Review
+      if (doc.y > doc.page.height - 150) doc.addPage();
+      doc.moveDown(2);
+      doc.fillColor('#1e293b').fontSize(14).font('Helvetica-Bold').text('Answer Key Review', 50, doc.y);
+      doc.moveDown(1);
+
+      quizDetail.questions.forEach((q, index) => {
+        const userAnswer = result.answers.find(a => a.questionId === q.id);
+        const isCorrect = !!userAnswer?.isCorrect;
+        const points = isCorrect ? q.pointValue : 0;
+        
+        // Page break check
+        const estimatedHeight = 100 + (q.options.length * 15);
+        if (doc.y + estimatedHeight > doc.page.height - 50) {
+          doc.addPage();
+        }
+
+        const questionY = doc.y;
+        
+        // Status Badge
+        const badgeText = isCorrect ? 'CORRECT' : 'INCORRECT';
+        const badgeColor = isCorrect ? '#059669' : '#dc2626';
+        const badgeBg = isCorrect ? '#ecfdf5' : '#fef2f2';
+        
+        doc.roundedRect(50, questionY, 65, 16, 4).fill(badgeBg);
+        doc.fillColor(badgeColor).fontSize(7).font('Helvetica-Bold').text(badgeText, 50, questionY + 5, { width: 65, align: 'center' });
+        
+        // Points Display
+        doc.fillColor('#64748b').fontSize(9).font('Helvetica-Bold').text(`${isCorrect ? '+' : ''}${points}/${q.pointValue} pts`, 450, questionY + 4, { align: 'right', width: 100 });
+
+        // Question Content
+        doc.fillColor('#1e293b').fontSize(11).font('Helvetica-Bold').text(`${index + 1}. ${q.content}`, 50, questionY + 25, { width: 500 });
+        doc.moveDown(0.8);
+
+        q.options.forEach(opt => {
+          const isSelected = userAnswer?.optionId === opt.id;
+          const optionY = doc.y;
+          
+          let color = '#475569';
+          let font = 'Helvetica';
+          
+          if (isSelected) {
+            font = 'Helvetica-Bold';
+            color = isCorrect ? '#10b981' : '#ef4444';
+            
+            // Draw Circle Check
+            doc.save();
+            doc.circle(75, optionY + 5, 5).fill(color);
+            // Draw white checkmark
+            doc.moveTo(73, optionY + 5).lineTo(74.5, optionY + 6.5).lineTo(77.5, optionY + 3.5).lineWidth(1).stroke('#ffffff');
+            doc.restore();
+          } else {
+            // Draw Empty Circle
+            doc.circle(75, optionY + 5, 5).lineWidth(1).stroke('#cbd5e1');
+          }
+
+          doc.fillColor(color).fontSize(9).font(font).text(opt.content, 90, optionY, { width: 440 });
+          doc.moveDown(0.4);
+        });
+
+        doc.moveDown(1.5);
+      });
+
+      doc.end();
+    });
   }
 }

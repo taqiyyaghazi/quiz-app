@@ -12,8 +12,12 @@ import {
   Sparkles,
   Star,
   Trophy,
-  XCircle
+  XCircle,
+  Download,
+  FileText,
+  Loader2
 } from "lucide-react";
+import { CONFIG } from "@/config";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -80,6 +84,40 @@ export function QuizResultView({
     }
   };
 
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    setIsDownloading(true);
+    try {
+      const response = await fetch(
+        `${CONFIG.apiUrl}/quizzes/${quizDetail.id}/attempts/${result.attemptId}/download`,
+        {
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) throw new Error("Failed to download PDF report");
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `quiz-report-${quizDetail.title.toLowerCase().replace(/\s+/g, "-")}.pdf`,
+      );
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("PDF Download error:", error);
+      alert("Failed to download PDF report. Please try again later.");
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <main className="container mx-auto px-4 py-8 max-w-4xl">
       {/* Header Section */}
@@ -94,6 +132,20 @@ export function QuizResultView({
         <p className="text-slate-500">
           Review your performance and detailed answers below.
         </p>
+        <div className="mt-6 flex justify-center">
+          <Button
+            onClick={handleDownloadPdf}
+            disabled={isDownloading}
+            className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-2xl shadow-lg shadow-indigo-100 transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            {isDownloading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            {isDownloading ? "Generating PDF..." : "Download PDF Report"}
+          </Button>
+        </div>
       </div>
 
       {/* Stats Grid */}
@@ -363,6 +415,19 @@ export function QuizResultView({
         >
           <History className="h-4 w-4 text-indigo-600" />
           View Attempt History
+        </Button>
+        <Button
+          onClick={handleDownloadPdf}
+          disabled={isDownloading}
+          variant="outline"
+          className="w-full sm:w-auto px-6 py-5 rounded-xl border-indigo-100 bg-indigo-50/30 hover:bg-indigo-50 text-indigo-700 font-bold text-xs gap-2"
+        >
+          {isDownloading ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <FileText className="h-4 w-4" />
+          )}
+          Download Detail PDF
         </Button>
         <Button
           onClick={onBackToDashboard}

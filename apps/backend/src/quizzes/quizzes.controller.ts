@@ -8,7 +8,9 @@ import {
   HttpStatus,
   Req,
   UseGuards,
+  Res,
 } from '@nestjs/common';
+import { Response } from 'express';
 import {
   ApiTags,
   ApiOperation,
@@ -141,5 +143,39 @@ export class QuizzesController {
       attemptId,
       req.user.sub,
     );
+  }
+
+  @Get(':quizId/attempts/:attemptId/download')
+  @ApiOperation({
+    summary: 'Download a detailed PDF report of a specific quiz attempt',
+  })
+  @ApiOkResponse({
+    description: 'Successfully generated and downloaded the PDF report.',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Unauthorized. Access token is missing, expired, or invalid.',
+  })
+  @ApiNotFoundResponse({
+    description: 'The requested quiz or attempt was not found.',
+  })
+  async downloadAttempt(
+    @Param('quizId') quizId: string,
+    @Param('attemptId') attemptId: string,
+    @Req() req: AuthenticatedRequest,
+    @Res() res: Response,
+  ): Promise<void> {
+    const buffer = await this.quizzesService.generateAttemptPdf(
+      quizId,
+      attemptId,
+      req.user.sub,
+    );
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename=quiz-attempt-${attemptId}.pdf`,
+    );
+    res.setHeader('Content-Length', buffer.length);
+    res.end(buffer);
   }
 }
