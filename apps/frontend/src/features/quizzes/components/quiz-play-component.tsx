@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useBlocker } from "react-router-dom";
 import { QuizDetail } from "../types/quizzes-types";
 import { useQuizStore } from "../store/use-quiz-store";
@@ -39,13 +39,10 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
   const currentQuestion = quiz.questions[currentQuestionIndex];
   const answeredCount = Object.keys(answers).length;
 
-  // Initialize quiz state on mount, reset on unmount
+  // Initialize quiz state on mount
   useEffect(() => {
-    initQuiz(quiz.duration);
-    return () => {
-      resetQuiz();
-    };
-  }, [quiz.id, quiz.duration, initQuiz, resetQuiz]);
+    initQuiz(quiz.id, quiz.duration);
+  }, [quiz.id, quiz.duration, initQuiz]);
 
   // Countdown timer effect
   useEffect(() => {
@@ -74,10 +71,15 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
   // Alert/Pulse conditions for Low Time (less than 1 minute)
   const isLowTime = timeLeft > 0 && timeLeft <= 60;
 
+  // Intentional exit flag to bypass blocker
+  const isExitingRef = useRef(false);
+
   // React Router blocker for handling browser back/forward and internal navigation
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      !isCompleted && currentLocation.pathname !== nextLocation.pathname,
+      !isCompleted &&
+      !isExitingRef.current &&
+      currentLocation.pathname !== nextLocation.pathname,
   );
 
   // Exit Quiz safely confirmation
@@ -93,6 +95,8 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
   };
 
   const handleConfirmExit = () => {
+    isExitingRef.current = true;
+    resetQuiz();
     if (blocker.state === "blocked") {
       blocker.proceed();
     } else {
@@ -145,7 +149,10 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
         isCompleted={isCompleted}
         totalQuestions={totalQuestions}
         answeredCount={answeredCount}
-        onGoToDashboard={() => navigate("/dashboard")}
+        onGoToDashboard={() => {
+          resetQuiz();
+          navigate("/dashboard");
+        }}
       />
 
       {/* Exit Confirmation Modal */}
