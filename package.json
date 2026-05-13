@@ -11,7 +11,8 @@
     "db:push": "pnpm --filter backend db:push",
     "db:studio": "pnpm --filter backend db:studio",
     "db:generate": "pnpm --filter backend db:generate",
-    "db:migrate": "pnpm --filter backend db:migrate"
+    "db:migrate": "pnpm --filter backend db:migrate",
+    "db:seed": "pnpm --filter backend db:seed"
   },
   "devDependencies": {
     "prettier": "^3.7.4",

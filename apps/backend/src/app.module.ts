@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
+import { QuizzesModule } from './quizzes/quizzes.module';
 import { validate } from './config/env.validation';
 
 @Module({
@@ -12,6 +13,7 @@ import { validate } from './config/env.validation';
     }),
     DatabaseModule,
     AuthModule,
+    QuizzesModule,
   ],
   controllers: [],
   providers: [],
