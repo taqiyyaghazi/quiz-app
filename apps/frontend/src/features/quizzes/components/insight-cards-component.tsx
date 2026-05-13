@@ -7,7 +7,8 @@ import {
   Zap, 
   Award, 
   Star,
-  Loader2
+  Loader2,
+  LucideIcon
 } from 'lucide-react';
 import { AiInsight } from '../types/quizzes-types';
 import { cn } from '@/lib/utils';
@@ -17,7 +18,7 @@ interface InsightCardsProps {
   isLoading?: boolean;
 }
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, LucideIcon> = {
   Trophy,
   Lightbulb,
   Target,
@@ -101,8 +102,8 @@ export const InsightCardsComponent: React.FC<InsightCardsProps> = ({
                 containerStyle
               )}
             >
-              <div className="flex gap-4">
-                <div className={cn("mt-1 p-2 rounded-lg bg-white shadow-sm", iconStyle)}>
+              <div className="flex items-start gap-4">
+                <div className={cn("mt-1 p-2 rounded-lg bg-white shadow-sm shrink-0", iconStyle)}>
                   <IconComponent className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">

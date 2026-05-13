@@ -236,7 +236,7 @@ export default function QuizAttemptsPage() {
                 No History Yet
               </h3>
               <p className="text-sm text-slate-400 mt-2 leading-relaxed max-w-sm mx-auto">
-                You haven't taken this quiz yet. Start your first attempt now to
+                You haven&apos;t taken this quiz yet. Start your first attempt now to
                 test your knowledge!
               </p>
               <Button

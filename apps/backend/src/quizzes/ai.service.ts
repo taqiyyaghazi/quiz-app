@@ -3,7 +3,6 @@ import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { eq } from 'drizzle-orm';
 import { DRIZZLE } from '../database/database.module';
 import * as schema from '../database/schema';
 import { QuizzesService } from './quizzes.service';
@@ -78,7 +77,7 @@ export class AiService {
       const insights = JSON.parse(jsonStr);
 
       // 4. Save to database
-      const insightInserts = insights.map((insight: any) => ({
+      const insightInserts = (insights as any[]).map((insight) => ({
         attemptId: payload.attemptId,
         type: insight.type,
         title: insight.title,
@@ -92,7 +91,85 @@ export class AiService {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       const errorStack = error instanceof Error ? error.stack : undefined;
-      this.logger.error(`Failed to generate AI insights: ${errorMessage}`, errorStack);
+      this.logger.error(`Failed to generate AI insights: ${errorMessage}. Falling back to rule-based insights.`, errorStack);
+      
+      try {
+        await this.generateRuleBasedInsights(payload.attemptId, payload.quizId, payload.userId);
+      } catch (fallbackError) {
+        const fallbackMsg = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
+        this.logger.error(`Failed to generate fallback insights: ${fallbackMsg}`);
+      }
     }
+  }
+
+  private async generateRuleBasedInsights(attemptId: string, quizId: string, userId: string) {
+    const details = await this.quizzesService.getAttemptDetails(quizId, attemptId, userId);
+    const { result } = details;
+    const { categoryPerformance, performanceCategory } = result;
+
+    if (!categoryPerformance || categoryPerformance.length === 0) return;
+
+    // Sort by percentage to find strongest/weakest
+    const sortedCategories = [...categoryPerformance].sort((a, b) => b.percentage - a.percentage);
+    const strongest = sortedCategories[0];
+    const weakest = sortedCategories[sortedCategories.length - 1];
+    
+    const insights = [
+      {
+        attemptId,
+        type: 'strongest',
+        title: `Mastery in ${strongest.categoryName}`,
+        content: `You demonstrated exceptional skill in ${strongest.categoryName} with ${strongest.percentage}% accuracy. This is clearly your strongest suit!`,
+        icon: 'Trophy',
+      },
+      {
+        attemptId,
+        type: 'focus',
+        title: `Improvement: ${weakest.categoryName}`,
+        content: `Your performance in ${weakest.categoryName} (${weakest.percentage}%) shows room for growth. Try reviewing the fundamental concepts in this area.`,
+        icon: 'Target',
+      },
+    ];
+
+    // Add a performance tier insight
+    if (performanceCategory === 'Advanced') {
+      insights.push({
+        attemptId,
+        type: 'performance',
+        title: 'Elite Performance',
+        content: 'Your overall score is outstanding. You have a deep understanding of the subject matter. Keep maintaining this high standard!',
+        icon: 'Star',
+      });
+    } else if (performanceCategory === 'Intermediate') {
+      insights.push({
+        attemptId,
+        type: 'performance',
+        title: 'Steady Progress',
+        content: 'You have a good grasp of the basics. Focus on the areas marked for improvement to reach the Advanced tier.',
+        icon: 'TrendingUp',
+      });
+    } else {
+      insights.push({
+        attemptId,
+        type: 'performance',
+        title: 'Building Foundations',
+        content: 'You are at the beginning of your journey. Consistent practice and reviewing your mistakes will help you level up quickly.',
+        icon: 'Lightbulb',
+      });
+    }
+
+    // Add a "solid" area if there's more than 2 categories
+    if (sortedCategories.length > 2 && sortedCategories[1].percentage >= 50) {
+      insights.push({
+        attemptId,
+        type: 'solid',
+        title: `Solid: ${sortedCategories[1].categoryName}`,
+        content: `You also performed well in ${sortedCategories[1].categoryName}. Maintaining this consistency across multiple topics is key.`,
+        icon: 'Award',
+      });
+    }
+
+    await this.db.insert(schema.aiInsights).values(insights);
+    this.logger.log(`Rule-based insights generated for attempt ${attemptId}`);
   }
 }
