@@ -11,6 +11,12 @@ const DashboardPage = lazy(
 const QuizDetailPage = lazy(
   () => import("./pages/quiz/quiz-detail-page-component"),
 );
+const QuizAttemptPage = lazy(
+  () => import("./pages/quiz/quiz-attempt-page-component"),
+);
+const QuizAttemptsPage = lazy(
+  () => import("./pages/quiz/quiz-attempts-page-component"),
+);
 
 const router = createBrowserRouter([
   {
@@ -31,6 +37,14 @@ const router = createBrowserRouter([
       {
         path: "/quiz/:id",
         element: <QuizDetailPage />,
+      },
+      {
+        path: "/quiz/:quizId/attempt",
+        element: <QuizAttemptsPage />,
+      },
+      {
+        path: "/quiz/:quizId/attempt/:attemptId",
+        element: <QuizAttemptPage />,
       },
     ],
   },

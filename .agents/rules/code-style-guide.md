@@ -72,4 +72,5 @@ Dokumen ini mendefinisikan standar pengodean, arsitektur, dan praktik terbaik ya
 ## 🛢️ 4. Standar Basis Data & Migrasi (Drizzle ORM)
 
 - **Deklaratif Skema**: Skema tabel PostgreSQL harus didefinisikan secara deklaratif dan berorientasi tipe yang ketat di folder [apps/backend/src/database/schema.ts](file:///d:/code/quiz-app/apps/backend/src/database/schema.ts) menggunakan pembantu core Drizzle (`pgTable`, `uuid`, `varchar`, dll).
+- **Optimasi Kueri Seleksi (Select Optimization)**: Saat melakukan kueri database menggunakan Drizzle ORM, hindari penggunaan `.select()` kosong (yang mengambil semua kolom tabel/`*` secara default) kecuali memang seluruh kolom diperlukan. Selalu spesifikasikan objek field secara eksplisit (contoh: `.select({ id: schema.quizzes.id })`) untuk mengambil kolom yang benar-benar digunakan saja guna mengoptimalkan efisiensi memori dan performa query database.
 - **Prosedur Migrasi**: Selalu terapkan skema ke kontainer PostgreSQL lokal menggunakan `pnpm db:push` saat tahap pengembangan. Untuk perubahan skema skala produksi, lakukan auto-generate file migrasi SQL menggunakan `pnpm db:generate` dan jalankan migrasi via `pnpm db:migrate`.

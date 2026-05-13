@@ -161,9 +161,10 @@ export function QuizStartModal({
               <div className="flex items-start gap-2.5 text-xs text-slate-500">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
                 <p>
-                  Progres jawaban tersimpan otomatis. Memuat ulang halaman (reload) tidak
-                  akan mereset kuis, namun progres <strong>akan hilang</strong> jika
-                  Anda keluar atau kembali ke dashboard sebelum selesai.
+                  Progres jawaban tersimpan otomatis. Memuat ulang halaman
+                  (reload) tidak akan mereset kuis, namun progres{" "}
+                  <strong>akan hilang</strong> jika Anda keluar atau kembali ke
+                  dashboard sebelum selesai.
                 </p>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-slate-500">

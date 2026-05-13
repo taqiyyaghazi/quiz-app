@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button-component";
-import { ArrowRight, BookOpen, Clock } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, History } from "lucide-react";
 import { Quiz } from "../types/quizzes-types";
+import { useNavigate } from "react-router-dom";
 
 interface QuizCardProps {
   quiz: Quiz;
@@ -8,6 +9,8 @@ interface QuizCardProps {
 }
 
 export function QuizCard({ quiz, onTakeQuiz }: QuizCardProps) {
+  const navigate = useNavigate();
+
   return (
     <div className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-md">
       <div>
@@ -41,14 +44,25 @@ export function QuizCard({ quiz, onTakeQuiz }: QuizCardProps) {
           <span>{quiz.questionsCount} Questions</span>
         </div>
 
-        <Button
-          onClick={() => onTakeQuiz?.(quiz)}
-          variant="outline"
-          className="w-full font-medium transition-all duration-300 hover:bg-slate-950 hover:text-white"
-        >
-          Take Quiz
-          <ArrowRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={() => navigate(`/quiz/${quiz.id}/attempt`)}
+            variant="outline"
+            size="icon"
+            className="shrink-0 transition-all duration-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900"
+            title="Riwayat Percobaan"
+          >
+            <History className="h-4 w-4" />
+          </Button>
+          <Button
+            onClick={() => onTakeQuiz?.(quiz)}
+            variant="outline"
+            className="w-full font-medium transition-all duration-300 hover:bg-slate-950 hover:text-white"
+          >
+            Take Quiz
+            <ArrowRight className="ml-1 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </Button>
+        </div>
       </div>
     </div>
   );

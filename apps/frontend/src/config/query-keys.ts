@@ -5,6 +5,10 @@ export const QUERY_KEYS = {
   quizzes: {
     list: () => ["quizzes", "list"] as const,
     detail: (id: string) => ["quizzes", "detail", id] as const,
+    attempt: (quizId: string, attemptId: string) =>
+      ["quizzes", "detail", quizId, "attempts", attemptId] as const,
+    attemptsList: (quizId: string) =>
+      ["quizzes", "detail", quizId, "attempts"] as const,
   },
 } as const;
 

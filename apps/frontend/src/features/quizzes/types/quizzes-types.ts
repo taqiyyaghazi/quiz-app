@@ -28,3 +28,49 @@ export interface QuizDetail {
   createdAt: string;
   questions: Question[];
 }
+
+export interface AnswerSubmission {
+  questionId: string;
+  optionId: string;
+}
+
+export interface SubmitQuizPayload {
+  answers: AnswerSubmission[];
+}
+
+export interface QuizAttemptAnswerResult {
+  questionId: string;
+  optionId: string;
+  isCorrect: boolean;
+  correctOptionId?: string;
+}
+
+export interface QuizSubmissionResult {
+  attemptId: string;
+  quizId: string;
+  userId: string;
+  totalScore: number;
+  completedAt: string;
+  answers: QuizAttemptAnswerResult[];
+  performanceCategory: string;
+}
+
+export interface QuizSubmitResponse {
+  attemptId: string;
+}
+
+export interface QuizAttemptDetails {
+  result: QuizSubmissionResult;
+  quizDetail: QuizDetail;
+}
+
+export interface QuizAttemptItem {
+  id: string;
+  quizId: string;
+  userId: string;
+  totalScore: number;
+  completedAt: string;
+  correctAnswersCount: number;
+  totalQuestionsCount: number;
+  performanceCategory: string;
+}

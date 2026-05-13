@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate, useBlocker } from "react-router-dom";
 import { QuizDetail } from "../types/quizzes-types";
 import { useQuizStore } from "../store/use-quiz-store";
@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button-component";
 import { Modal } from "@/components/ui/modal-component";
 import { AlertTriangle } from "lucide-react";
 
-// Sub-components
+// Sub-components & hooks
 import { QuizPlayHeader } from "./quiz-play-header-component";
 import { QuizPlaySidebar } from "./quiz-play-sidebar-component";
 import { QuizPlayQuestion } from "./quiz-play-question-component";
 import { QuizPlayTimeout } from "./quiz-play-timeout-component";
+import { useSubmitQuiz } from "../hooks/use-submit-quiz";
 
 interface QuizPlayProps {
   quiz: QuizDetail;
@@ -54,6 +55,46 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
 
     return () => clearInterval(timer);
   }, [isCompleted, tickTime]);
+
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+
+  // Handle submit kuis mutation
+  const { mutate, isPending: isSubmitting } = useSubmitQuiz({
+    id: quiz.id,
+    onSuccess: (data) => {
+      isExitingRef.current = true;
+      resetQuiz();
+      navigate(`/quiz/${quiz.id}/attempt/${data.attemptId}`, { replace: true });
+    },
+    onError: () => {
+      setHasSubmitted(false);
+    },
+  });
+
+  const handleSubmitQuiz = useCallback(() => {
+    if (hasSubmitted) return;
+    setHasSubmitted(true);
+    const formattedAnswers = Object.entries(answers).map(
+      ([questionId, optionId]) => ({
+        questionId,
+        optionId,
+      }),
+    );
+    mutate({ answers: formattedAnswers });
+  }, [answers, mutate, hasSubmitted]);
+
+  // Auto-submit if time runs out and all questions are answered
+  useEffect(() => {
+    if (isCompleted && !hasSubmitted && answeredCount === totalQuestions) {
+      handleSubmitQuiz();
+    }
+  }, [
+    isCompleted,
+    hasSubmitted,
+    answeredCount,
+    totalQuestions,
+    handleSubmitQuiz,
+  ]);
 
   // Handle choice selection
   const handleSelectOption = (optionId: string) => {
@@ -105,6 +146,12 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
     }
   };
 
+  const handleBackToDashboard = () => {
+    isExitingRef.current = true;
+    resetQuiz();
+    navigate("/dashboard");
+  };
+
   if (!currentQuestion) return null;
 
   return (
@@ -130,6 +177,8 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
           goToQuestion={goToQuestion}
           answeredCount={answeredCount}
           totalQuestions={totalQuestions}
+          onSubmitQuiz={handleSubmitQuiz}
+          isSubmitting={isSubmitting}
         />
 
         {/* Question Display Card (Main Area) */}
@@ -141,6 +190,8 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
           onSelectOption={handleSelectOption}
           onPrevQuestion={prevQuestion}
           onNextQuestion={nextQuestion}
+          onSubmitQuiz={handleSubmitQuiz}
+          isSubmitting={isSubmitting}
         />
       </main>
 
@@ -149,10 +200,7 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
         isCompleted={isCompleted}
         totalQuestions={totalQuestions}
         answeredCount={answeredCount}
-        onGoToDashboard={() => {
-          resetQuiz();
-          navigate("/dashboard");
-        }}
+        onGoToDashboard={handleBackToDashboard}
       />
 
       {/* Exit Confirmation Modal */}

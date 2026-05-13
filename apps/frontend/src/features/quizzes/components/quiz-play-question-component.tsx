@@ -17,6 +17,8 @@ interface QuizPlayQuestionProps {
   onSelectOption: (optionId: string) => void;
   onPrevQuestion: () => void;
   onNextQuestion: (total: number) => void;
+  onSubmitQuiz?: () => void;
+  isSubmitting?: boolean;
 }
 
 export function QuizPlayQuestion({
@@ -27,7 +29,11 @@ export function QuizPlayQuestion({
   onSelectOption,
   onPrevQuestion,
   onNextQuestion,
+  onSubmitQuiz,
+  isSubmitting = false,
 }: QuizPlayQuestionProps) {
+  const allQuestionsAnswered = Object.keys(answers).length === totalQuestions;
+
   return (
     <section className="lg:col-span-9 order-1 lg:order-2 flex flex-col gap-4">
       <div className="bg-white border border-slate-100/80 rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[450px]">
@@ -112,10 +118,28 @@ export function QuizPlayQuestion({
               <ChevronRight className="h-4 w-4" />
             </Button>
           ) : (
-            <div className="flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1.5 text-xs font-bold shadow-sm">
-              <CheckCircle className="h-3.5 w-3.5 text-emerald-600 animate-bounce" />
-              <span>Kuis Selesai Dikerjakan!</span>
-            </div>
+            <Button
+              onClick={onSubmitQuiz}
+              disabled={!allQuestionsAnswered || isSubmitting}
+              className={cn(
+                "gap-1.5 font-bold text-xs active:scale-95 transition-all duration-200",
+                allQuestionsAnswered
+                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-700 hover:to-teal-700 shadow-md shadow-emerald-500/10 cursor-pointer"
+                  : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed",
+              )}
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-400 border-t-transparent mr-1" />
+                  Mengirim...
+                </>
+              ) : (
+                <>
+                  Kirim Jawaban
+                  <CheckCircle className="h-4 w-4" />
+                </>
+              )}
+            </Button>
           )}
         </div>
       </div>

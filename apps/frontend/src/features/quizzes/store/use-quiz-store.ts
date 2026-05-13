@@ -14,6 +14,7 @@ interface QuizState {
   goToQuestion: (index: number) => void;
   tickTime: () => void;
   resetQuiz: () => void;
+  completeQuiz: () => void;
 }
 
 export const useQuizStore = create<QuizState>()(
@@ -95,10 +96,15 @@ export const useQuizStore = create<QuizState>()(
           currentQuestionIndex: 0,
           isCompleted: false,
         }),
+
+      completeQuiz: () =>
+        set({
+          isCompleted: true,
+        }),
     }),
     {
       name: "quiz-storage",
       storage: createJSONStorage(() => sessionStorage), // Simpan di sessionStorage agar persistent di reload tapi hilang jika tab ditutup
-    }
-  )
+    },
+  ),
 );
