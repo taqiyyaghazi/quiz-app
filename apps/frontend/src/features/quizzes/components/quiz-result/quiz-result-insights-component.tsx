@@ -10,10 +10,10 @@ import {
   Loader2,
   LucideIcon
 } from 'lucide-react';
-import { AiInsight } from '../types/quizzes-types';
+import { AiInsight } from '../../types/quizzes-types';
 import { cn } from '@/lib/utils';
 
-interface InsightCardsProps {
+interface QuizResultInsightsProps {
   insights?: AiInsight[];
   isLoading?: boolean;
 }
@@ -42,7 +42,7 @@ const iconStyles: Record<string, string> = {
   performance: 'text-blue-600',
 };
 
-export const InsightCardsComponent: React.FC<InsightCardsProps> = ({ 
+export const QuizResultInsights: React.FC<QuizResultInsightsProps> = ({ 
   insights, 
   isLoading 
 }) => {
