@@ -7,6 +7,13 @@ import { DRIZZLE } from '../database/database.module';
 import * as schema from '../database/schema';
 import { QuizzesService } from './quizzes.service';
 
+interface AiInsightResponse {
+  type: string;
+  title: string;
+  content: string;
+  icon: string;
+}
+
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
@@ -26,7 +33,6 @@ export class AiService {
     this.logger.log(`Generating AI insights for attempt ${payload.attemptId}...`);
 
     try {
-      // 1. Fetch attempt details to get category performance
       const details = await this.quizzesService.getAttemptDetails(
         payload.quizId,
         payload.attemptId,
@@ -36,7 +42,6 @@ export class AiService {
       const { quizDetail, result } = details;
       const { categoryPerformance, totalScore, performanceCategory } = result;
 
-      // 2. Prepare prompt
       const prompt = `
         You are a helpful quiz mentor. Based on the following quiz result, provide 4 distinct insight points for the user.
         
@@ -67,17 +72,13 @@ export class AiService {
         Only output the valid JSON array.
       `;
 
-      // 3. Call Gemini
       const model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
       const response = await model.generateContent(prompt);
       const text = response.response.text();
-      
-      // Clean up potential markdown formatting in AI response
       const jsonStr = text.replace(/```json|```/g, '').trim();
       const insights = JSON.parse(jsonStr);
 
-      // 4. Save to database
-      const insightInserts = (insights as any[]).map((insight) => ({
+      const insightInserts = (insights as AiInsightResponse[]).map((insight) => ({
         attemptId: payload.attemptId,
         type: insight.type,
         title: insight.title,
@@ -109,7 +110,6 @@ export class AiService {
 
     if (!categoryPerformance || categoryPerformance.length === 0) return;
 
-    // Sort by percentage to find strongest/weakest
     const sortedCategories = [...categoryPerformance].sort((a, b) => b.percentage - a.percentage);
     const strongest = sortedCategories[0];
     const weakest = sortedCategories[sortedCategories.length - 1];
@@ -131,7 +131,6 @@ export class AiService {
       },
     ];
 
-    // Add a performance tier insight
     if (performanceCategory === 'Advanced') {
       insights.push({
         attemptId,
@@ -158,7 +157,6 @@ export class AiService {
       });
     }
 
-    // Add a "solid" area if there's more than 2 categories
     if (sortedCategories.length > 2 && sortedCategories[1].percentage >= 50) {
       insights.push({
         attemptId,

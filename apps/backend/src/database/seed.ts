@@ -1412,15 +1412,14 @@ async function runSeed() {
   const db = drizzle(pool, { schema });
 
   console.log('Clearing existing quizzes and related data...');
-  // Cascading deletes will handle questions and options
+
   await db.delete(schema.quizzes);
 
   console.log(`Starting seeding process for ${seedData.length} quizzes...`);
 
   for (const quizEntry of seedData) {
     console.log(`Seeding quiz: "${quizEntry.title}"`);
-    
-    // Insert Quiz
+
     const [quiz] = await db
       .insert(schema.quizzes)
       .values({
@@ -1430,7 +1429,6 @@ async function runSeed() {
       })
       .returning();
 
-    // Insert Questions
     for (const questionEntry of quizEntry.questions) {
       const [question] = await db
         .insert(schema.questions)
@@ -1442,7 +1440,6 @@ async function runSeed() {
         })
         .returning();
 
-      // Insert Options
       await db.insert(schema.options).values(
         questionEntry.options.map((opt) => ({
           questionId: question.id,

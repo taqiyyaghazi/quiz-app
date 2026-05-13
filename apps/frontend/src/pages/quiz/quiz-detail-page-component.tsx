@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuizDetail } from "@/features/quizzes";
+import { useQuizDetail, QuizDetailSkeleton } from "@/features/quizzes";
 import { QuizPlay } from "@/features/quizzes/components/quiz-play-component";
-import { LoadingScreen } from "@/components/loading-screen-component";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useQuizStore } from "@/features/quizzes/store/use-quiz-store";
 import { Button } from "@/components/ui/button-component";
@@ -40,9 +39,7 @@ export default function QuizDetailPage() {
   }, [quiz, isCompleted]);
 
   if (isLoading) {
-    return (
-      <LoadingScreen message="Loading quiz materials and preparing your answer sheet..." />
-    );
+    return <QuizDetailSkeleton />;
   }
 
   if (isError || !quiz) {

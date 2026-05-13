@@ -1,6 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuizDetail, useQuizAttempts } from "@/features/quizzes";
-import { LoadingScreen } from "@/components/loading-screen-component";
+import { useQuizDetail, useQuizAttempts, QuizAttemptsSkeleton } from "@/features/quizzes";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button-component";
 import { Navbar } from "@/components/navbar-component";
@@ -48,7 +47,7 @@ export default function QuizAttemptsPage() {
   const error = quizError || attemptsError;
 
   if (isLoading) {
-    return <LoadingScreen message="Loading your quiz attempt history..." />;
+    return <QuizAttemptsSkeleton />;
   }
 
   if (isError || !quizDetail) {
