@@ -3,6 +3,7 @@ import { useQuizDetail, useQuizAttempts } from "@/features/quizzes";
 import { LoadingScreen } from "@/components/loading-screen-component";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button-component";
+import { Navbar } from "@/components/navbar-component";
 import {
   AlertCircle,
   RotateCcw,
@@ -39,7 +40,7 @@ export default function QuizAttemptsPage() {
 
   // Dynamically set document title
   useDocumentTitle(
-    quizDetail ? `Riwayat: ${quizDetail.title}` : "Riwayat Percobaan Kuis",
+    quizDetail ? `History: ${quizDetail.title}` : "Quiz Attempt History",
   );
 
   const isLoading = isQuizLoading || isAttemptsLoading;
@@ -47,7 +48,7 @@ export default function QuizAttemptsPage() {
   const error = quizError || attemptsError;
 
   if (isLoading) {
-    return <LoadingScreen message="Memuat riwayat pengerjaan kuis Anda..." />;
+    return <LoadingScreen message="Loading your quiz attempt history..." />;
   }
 
   if (isError || !quizDetail) {
@@ -58,12 +59,12 @@ export default function QuizAttemptsPage() {
             <AlertCircle className="h-8 w-8" />
           </div>
           <h3 className="mt-4 text-lg font-bold text-slate-900">
-            Gagal Memuat Riwayat
+            Failed to Load History
           </h3>
           <p className="mt-2 text-sm text-slate-500 leading-relaxed">
             {error instanceof Error
               ? error.message
-              : "Gagal menyinkronkan data riwayat dari server. Pastikan koneksi Anda aktif."}
+              : "Failed to sync history data from server. Please check your connection."}
           </p>
           <div className="mt-6 flex gap-3 w-full">
             <Button
@@ -80,7 +81,7 @@ export default function QuizAttemptsPage() {
               className="flex-1 gap-2 bg-slate-900 text-white hover:bg-slate-800 font-semibold"
             >
               <RotateCcw className="h-4 w-4" />
-              Coba Lagi
+              Try Again
             </Button>
           </div>
         </div>
@@ -123,46 +124,42 @@ export default function QuizAttemptsPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-16">
-      {/* Top Banner */}
-      <div className="relative overflow-hidden bg-slate-900 text-white py-12 md:py-16">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-indigo-500/20 via-slate-900 to-slate-900" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 border border-indigo-400/20 px-3 py-1 text-xs font-bold text-indigo-300 uppercase tracking-wider mb-3">
-                <History className="h-3 w-3" />
-                Riwayat Percobaan
-              </span>
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-                {quizDetail.title}
-              </h1>
-              <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-                {quizDetail.description}
-              </p>
+    <div className="min-h-screen bg-slate-50/50 flex flex-col">
+      <Navbar />
+      {/* Header Section */}
+      <main className="flex-1 container mx-auto px-4 py-8 max-w-5xl">
+        <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+              <History className="h-3.5 w-3.5" />
+              Attempt History
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                onClick={() => navigate("/dashboard")}
-                variant="outline"
-                className="gap-2 bg-white/10 hover:bg-white/20 text-white border-white/20 active:scale-95 transition-all text-xs font-bold py-5 px-5"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Dashboard
-              </Button>
-              <Button
-                onClick={() => navigate(`/quiz/${quizDetail.id}`)}
-                className="gap-2 bg-indigo-600 hover:bg-indigo-500 text-white active:scale-95 transition-all text-xs font-bold py-5 px-5"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                Coba Lagi
-              </Button>
-            </div>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+              {quizDetail.title}
+            </h1>
+            <p className="mt-1.5 text-slate-500 max-w-2xl leading-relaxed">
+              {quizDetail.description}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              onClick={() => navigate("/dashboard")}
+              variant="outline"
+              className="gap-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold px-5"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Dashboard
+            </Button>
+            <Button
+              onClick={() => navigate(`/quiz/${quizDetail.id}`)}
+              className="gap-2 bg-slate-900 text-white hover:bg-slate-800 font-semibold px-6 shadow-sm shadow-slate-200"
+            >
+              <Play className="h-4 w-4 fill-current" />
+              Take Quiz
+            </Button>
           </div>
         </div>
-      </div>
 
-      <div className="container mx-auto px-4 -mt-8 max-w-5xl relative z-20">
         {/* Statistics Panels */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           {/* Card 1: Total Attempts */}
@@ -172,13 +169,13 @@ export default function QuizAttemptsPage() {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Total Percobaan
+                Total Attempts
               </p>
               <h3 className="text-3xl font-black text-slate-900 mt-1 leading-none">
                 {totalAttemptsCount}
               </h3>
               <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                Sesi pengerjaan yang diselesaikan
+                Completed quiz sessions
               </p>
             </div>
           </div>
@@ -190,16 +187,16 @@ export default function QuizAttemptsPage() {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Skor Terbaik Anda
+                Your Best Score
               </p>
               <h3 className="text-3xl font-black text-slate-900 mt-1 leading-none flex items-baseline gap-1">
                 {highestScore}
                 <span className="text-xs font-semibold text-slate-400">
-                  / {totalPointsPossible} Poin
+                  / {totalPointsPossible} Points
                 </span>
               </h3>
               <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                Nilai pencapaian tertinggi Anda
+                Your highest achievement value
               </p>
             </div>
           </div>
@@ -211,13 +208,13 @@ export default function QuizAttemptsPage() {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Akurasi Rata-rata
+                Average Accuracy
               </p>
               <h3 className="text-3xl font-black text-slate-900 mt-1 leading-none">
                 {averageAccuracy}%
               </h3>
               <p className="text-xs text-slate-500 mt-1.5 font-medium">
-                Persentase jawaban tepat rata-rata
+                Average percentage of correct answers
               </p>
             </div>
           </div>
@@ -227,7 +224,7 @@ export default function QuizAttemptsPage() {
         <div>
           <h2 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider mb-6 flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-indigo-500" />
-            Semua Sesi Percobaan Anda
+            All Your Attempt Sessions
           </h2>
 
           {sortedAttempts.length === 0 ? (
@@ -236,18 +233,18 @@ export default function QuizAttemptsPage() {
                 <Inbox className="h-8 w-8" />
               </div>
               <h3 className="text-lg font-bold text-slate-800">
-                Belum Ada Riwayat
+                No History Yet
               </h3>
               <p className="text-sm text-slate-400 mt-2 leading-relaxed max-w-sm mx-auto">
-                Anda belum pernah mengerjakan kuis ini. Mulai percobaan pertama
-                Anda sekarang untuk menguji pemahaman Anda!
+                You haven't taken this quiz yet. Start your first attempt now to
+                test your knowledge!
               </p>
               <Button
                 onClick={() => navigate(`/quiz/${quizDetail.id}`)}
                 className="mt-6 gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-5 px-6 rounded-2xl"
               >
                 <Play className="h-4 w-4 fill-current" />
-                Mulai Percobaan Pertama
+                Start First Attempt
               </Button>
             </div>
           ) : (
@@ -284,7 +281,7 @@ export default function QuizAttemptsPage() {
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-bold text-slate-800 text-sm md:text-base">
-                              Percobaan ke-{attemptNumber}
+                              Attempt #{attemptNumber}
                             </h4>
                             <span
                               className={`inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${
@@ -303,7 +300,7 @@ export default function QuizAttemptsPage() {
                           <span className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold mt-1">
                             <Calendar className="h-3.5 w-3.5" />
                             {new Date(attempt.completedAt).toLocaleString(
-                              "id-ID",
+                              "en-US",
                               {
                                 dateStyle: "medium",
                                 timeStyle: "short",
@@ -319,7 +316,7 @@ export default function QuizAttemptsPage() {
                       {/* Score display */}
                       <div>
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Skor Diperoleh
+                          Score Obtained
                         </span>
                         <span className="text-xl font-black text-slate-800 mt-1 block">
                           {attempt.totalScore}{" "}
@@ -332,7 +329,7 @@ export default function QuizAttemptsPage() {
                       {/* Correct Answers ratio */}
                       <div>
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Jawaban Benar
+                          Correct Answers
                         </span>
                         <span className="text-xl font-black text-slate-800 mt-1 block">
                           {attempt.correctAnswersCount}{" "}
@@ -345,7 +342,7 @@ export default function QuizAttemptsPage() {
                       {/* Accuracy percent */}
                       <div className="col-span-2 sm:col-span-1">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Akurasi
+                          Accuracy
                         </span>
                         <span
                           className={`inline-flex items-center gap-1 text-sm font-extrabold uppercase mt-1 px-2.5 py-0.5 rounded-full border ${
@@ -368,7 +365,7 @@ export default function QuizAttemptsPage() {
                       }
                       className="w-full md:w-auto gap-2 border border-slate-150/70 hover:border-indigo-200 bg-slate-50 text-slate-700 hover:bg-indigo-50/50 hover:text-indigo-600 transition-all font-bold text-xs py-5 px-5 rounded-xl group-hover:scale-[1.03]"
                     >
-                      Tinjau Hasil
+                      Review Results
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Button>
                   </div>
@@ -377,7 +374,7 @@ export default function QuizAttemptsPage() {
             </div>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

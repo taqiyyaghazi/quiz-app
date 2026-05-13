@@ -23,18 +23,18 @@ export function QuizPlayTimeout({
           <AlertTriangle className="h-10 w-10" />
         </div>
         <h2 className="mt-5 text-2xl font-black text-slate-900 tracking-tight">
-          Sesi Kuis Berakhir!
+          Quiz Session Ended!
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-slate-500">
-          Waktu mengerjakan kuis ini telah habis. Hasil pengerjaan Anda telah
-          tersimpan secara otomatis di sistem local.
+          Your time for this quiz has expired. Your progress has been
+          automatically saved.
         </p>
 
         {/* Summary details stats inside block modal */}
         <div className="mt-6 rounded-xl bg-slate-50 p-4 grid grid-cols-2 gap-2 text-center border border-slate-100">
           <div>
             <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-              Total Soal
+              Total Questions
             </span>
             <span className="text-xl font-bold text-slate-800">
               {totalQuestions}
@@ -42,7 +42,7 @@ export function QuizPlayTimeout({
           </div>
           <div>
             <span className="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-              Dijawab
+              Answered
             </span>
             <span className="text-xl font-bold text-slate-800">
               {answeredCount}
@@ -54,7 +54,7 @@ export function QuizPlayTimeout({
           onClick={onGoToDashboard}
           className="mt-6 w-full font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 py-3 rounded-xl transition-all active:scale-[0.98]"
         >
-          Kembali ke Dashboard
+          Back to Dashboard
         </Button>
       </div>
     </div>

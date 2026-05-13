@@ -3,6 +3,7 @@ import { useQuizAttempt, QuizResultView } from "@/features/quizzes";
 import { LoadingScreen } from "@/components/loading-screen-component";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button-component";
+import { Navbar } from "@/components/navbar-component";
 import { AlertCircle, RotateCcw } from "lucide-react";
 
 export default function QuizAttemptPage() {
@@ -18,12 +19,12 @@ export default function QuizAttemptPage() {
   });
 
   useDocumentTitle(
-    data ? `Hasil Kuis: ${data.quizDetail.title}` : "Hasil Evaluasi Kuis",
+    data ? `Quiz Result: ${data.quizDetail.title}` : "Quiz Evaluation Result",
   );
 
   if (isLoading) {
     return (
-      <LoadingScreen message="Memuat rincian hasil kuis dan kunci jawaban Anda..." />
+      <LoadingScreen message="Loading quiz result details and your answer key..." />
     );
   }
 
@@ -35,12 +36,12 @@ export default function QuizAttemptPage() {
             <AlertCircle className="h-8 w-8" />
           </div>
           <h3 className="mt-4 text-lg font-bold text-slate-900">
-            Gagal Memuat Hasil Kuis
+            Failed to Load Quiz Result
           </h3>
           <p className="mt-2 text-sm text-slate-500 leading-relaxed">
             {error instanceof Error
               ? error.message
-              : "Gagal menyinkronkan rincian hasil kuis dari server. Pastikan koneksi Anda aktif."}
+              : "Failed to sync quiz result details from server. Please check your connection."}
           </p>
           <div className="mt-6 flex gap-3 w-full">
             <Button
@@ -51,11 +52,11 @@ export default function QuizAttemptPage() {
               Dashboard
             </Button>
             <Button
-              onClick={() => refetch()}
+              onClick={() => navigate(`/quiz/${quizId}/attempt`)}
               className="flex-1 gap-2 bg-slate-900 text-white hover:bg-slate-800 font-semibold"
             >
               <RotateCcw className="h-4 w-4" />
-              Coba Lagi
+              Try Again
             </Button>
           </div>
         </div>
@@ -64,10 +65,15 @@ export default function QuizAttemptPage() {
   }
 
   return (
-    <QuizResultView
-      result={data.result}
-      quizDetail={data.quizDetail}
-      onBackToDashboard={() => navigate("/dashboard")}
-    />
+    <div className="min-h-screen bg-slate-50/50 flex flex-col">
+      <Navbar />
+      <div className="flex-1">
+        <QuizResultView
+          result={data.result}
+          quizDetail={data.quizDetail}
+          onBackToDashboard={() => navigate("/dashboard")}
+        />
+      </div>
+    </div>
   );
 }

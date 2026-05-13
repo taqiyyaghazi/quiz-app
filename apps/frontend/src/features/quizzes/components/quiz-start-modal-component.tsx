@@ -105,7 +105,7 @@ export function QuizStartModal({
                 Challenge
               </span>
               <p className="mt-0.5 text-[11px] font-medium text-slate-400">
-                Ready for review
+                Ready to review
               </p>
             </div>
           </div>
@@ -154,24 +154,24 @@ export function QuizStartModal({
               <div className="flex items-start gap-2.5 text-xs text-slate-500">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <p>
-                  Timer akan mulai berjalan segera setelah Anda menekan tombol{" "}
-                  <strong>Mulai Kuis</strong>.
+                  The timer will start running immediately after you press the{" "}
+                  <strong>Start Quiz</strong> button.
                 </p>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-slate-500">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
                 <p>
-                  Progres jawaban tersimpan otomatis. Memuat ulang halaman
-                  (reload) tidak akan mereset kuis, namun progres{" "}
-                  <strong>akan hilang</strong> jika Anda keluar atau kembali ke
-                  dashboard sebelum selesai.
+                  Answer progress is saved automatically. Reloading the page
+                  will not reset the quiz, but progress{" "}
+                  <strong>will be lost</strong> if you exit or return to the
+                  dashboard before completion.
                 </p>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-slate-500">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <p>
-                  Pastikan koneksi internet Anda stabil untuk menghindari
-                  kegagalan pengiriman jawaban kuis.
+                  Ensure your internet connection is stable to avoid failure in
+                  submitting your quiz answers.
                 </p>
               </div>
             </div>
@@ -190,7 +190,7 @@ export function QuizStartModal({
             onClick={() => onConfirm(activeQuiz)}
             className="font-semibold text-xs tracking-wide px-5 bg-slate-900 text-white hover:bg-slate-800 transition-all active:scale-[0.98]"
           >
-            Mulai Kuis
+            Start Quiz
             <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
           </Button>
         </div>

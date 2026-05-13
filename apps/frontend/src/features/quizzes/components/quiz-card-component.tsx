@@ -50,7 +50,7 @@ export function QuizCard({ quiz, onTakeQuiz }: QuizCardProps) {
             variant="outline"
             size="icon"
             className="shrink-0 transition-all duration-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900"
-            title="Riwayat Percobaan"
+            title="Attempt History"
           >
             <History className="h-4 w-4" />
           </Button>

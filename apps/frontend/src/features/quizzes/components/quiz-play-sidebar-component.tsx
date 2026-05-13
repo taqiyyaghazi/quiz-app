@@ -11,8 +11,6 @@ interface QuizPlaySidebarProps {
   goToQuestion: (index: number) => void;
   answeredCount: number;
   totalQuestions: number;
-  onSubmitQuiz?: () => void;
-  isSubmitting?: boolean;
 }
 
 export function QuizPlaySidebar({
@@ -22,13 +20,11 @@ export function QuizPlaySidebar({
   goToQuestion,
   answeredCount,
   totalQuestions,
-  onSubmitQuiz,
-  isSubmitting = false,
 }: QuizPlaySidebarProps) {
   return (
     <aside className="lg:col-span-3 order-2 lg:order-1 bg-white border border-slate-100/80 rounded-2xl p-5 shadow-sm">
       <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
-        Navigasi Soal
+        Question Navigation
       </h2>
       <div className="grid grid-cols-5 gap-2.5">
         {questions.map((q, idx) => {
@@ -63,38 +59,20 @@ export function QuizPlaySidebar({
         <div className="flex items-center justify-between text-slate-500">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-indigo-500" />
-            Sudah Dijawab
+            Answered
           </span>
           <span className="font-bold text-slate-700">{answeredCount}</span>
         </div>
         <div className="flex items-center justify-between text-slate-500">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-slate-200" />
-            Belum Dijawab
+            Remaining
           </span>
           <span className="font-bold text-slate-700">
             {totalQuestions - answeredCount}
           </span>
         </div>
       </div>
-
-      {/* Quick Submit Button in Sidebar */}
-      {answeredCount === totalQuestions && onSubmitQuiz && (
-        <button
-          onClick={onSubmitQuiz}
-          disabled={isSubmitting}
-          className="mt-6 w-full flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-xs font-bold text-white shadow-md shadow-emerald-500/10 hover:from-emerald-700 hover:to-teal-700 transition-all duration-200 active:scale-95 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-        >
-          {isSubmitting ? (
-            <>
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Mengirim...
-            </>
-          ) : (
-            <>Kirim Jawaban</>
-          )}
-        </button>
-      )}
     </aside>
   );
 }

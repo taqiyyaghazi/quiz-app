@@ -29,7 +29,7 @@ export default function QuizDetailPage() {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue =
-        "Apakah Anda yakin ingin meninggalkan kuis? Progres pengerjaan kuis Anda akan hilang.";
+        "Are you sure you want to leave the quiz? Your progress will be lost.";
       return e.returnValue;
     };
 
@@ -41,7 +41,7 @@ export default function QuizDetailPage() {
 
   if (isLoading) {
     return (
-      <LoadingScreen message="Memuat materi kuis dan menyiapkan lembar jawaban..." />
+      <LoadingScreen message="Loading quiz materials and preparing your answer sheet..." />
     );
   }
 
@@ -53,12 +53,12 @@ export default function QuizDetailPage() {
             <AlertCircle className="h-8 w-8" />
           </div>
           <h3 className="mt-4 text-lg font-bold text-slate-900">
-            Gagal Memuat Kuis
+            Failed to Load Quiz
           </h3>
           <p className="mt-2 text-sm text-slate-500 leading-relaxed">
             {error instanceof Error
               ? error.message
-              : "Gagal menyinkronkan data kuis dari server. Pastikan koneksi Anda aktif."}
+              : "Failed to sync quiz data from server. Please check your connection."}
           </p>
           <div className="mt-6 flex gap-3 w-full">
             <Button
@@ -73,7 +73,7 @@ export default function QuizDetailPage() {
               className="flex-1 gap-2 bg-slate-900 text-white hover:bg-slate-800 font-semibold"
             >
               <RotateCcw className="h-4 w-4" />
-              Coba Lagi
+              Try Again
             </Button>
           </div>
         </div>

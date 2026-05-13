@@ -177,8 +177,6 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
           goToQuestion={goToQuestion}
           answeredCount={answeredCount}
           totalQuestions={totalQuestions}
-          onSubmitQuiz={handleSubmitQuiz}
-          isSubmitting={isSubmitting}
         />
 
         {/* Question Display Card (Main Area) */}
@@ -215,11 +213,11 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <h3 className="text-lg font-bold text-slate-900">
-            Konfirmasi Keluar
+            Exit Confirmation
           </h3>
           <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
-            Apakah Anda yakin ingin keluar dari kuis ini? Semua progres
-            pengerjaan Anda pada sesi ini akan hilang.
+            Are you sure you want to exit this quiz? All your progress in this
+            session will be lost.
           </p>
 
           <div className="mt-6 flex gap-3">
@@ -228,13 +226,13 @@ export function QuizPlay({ quiz }: QuizPlayProps) {
               variant="outline"
               className="flex-1 font-semibold text-xs border-slate-200 hover:bg-slate-50 text-slate-700"
             >
-              Batal
+              Cancel
             </Button>
             <Button
               onClick={handleConfirmExit}
               className="flex-1 font-semibold text-xs bg-red-600 text-white hover:bg-red-700 hover:border-red-700 active:scale-[0.98] transition-all"
             >
-              Keluar Kuis
+              Exit Quiz
             </Button>
           </div>
         </div>

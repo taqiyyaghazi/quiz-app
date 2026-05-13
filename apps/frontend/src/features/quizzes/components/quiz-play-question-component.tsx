@@ -46,12 +46,12 @@ export function QuizPlayQuestion({
             </span>
             <span className="text-xs text-slate-400 font-medium">•</span>
             <span className="text-xs text-slate-500 font-semibold">
-              Pertanyaan {currentQuestionIndex + 1} dari {totalQuestions}
+              Question {currentQuestionIndex + 1} of {totalQuestions}
             </span>
           </div>
           <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 border border-emerald-100">
             <Award className="h-3.5 w-3.5 text-emerald-600" />
-            {currentQuestion.pointValue} Poin
+            {currentQuestion.pointValue} Points
           </span>
         </div>
 
@@ -106,7 +106,7 @@ export function QuizPlayQuestion({
             className="gap-1.5 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs"
           >
             <ChevronLeft className="h-4 w-4" />
-            Kembali
+            Back
           </Button>
 
           {currentQuestionIndex < totalQuestions - 1 ? (
@@ -114,7 +114,7 @@ export function QuizPlayQuestion({
               onClick={() => onNextQuestion(totalQuestions)}
               className="gap-1.5 bg-slate-900 text-white hover:bg-slate-800 font-bold text-xs active:scale-95"
             >
-              Lanjut
+              Next
               <ChevronRight className="h-4 w-4" />
             </Button>
           ) : (
@@ -131,11 +131,11 @@ export function QuizPlayQuestion({
               {isSubmitting ? (
                 <>
                   <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-400 border-t-transparent mr-1" />
-                  Mengirim...
+                  Submitting...
                 </>
               ) : (
                 <>
-                  Kirim Jawaban
+                  Submit Quiz
                   <CheckCircle className="h-4 w-4" />
                 </>
               )}

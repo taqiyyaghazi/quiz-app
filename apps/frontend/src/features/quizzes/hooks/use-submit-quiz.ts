@@ -16,18 +16,18 @@ export function useSubmitQuiz({ id, onSuccess, onError }: UseSubmitQuizArgs) {
     mutationFn: (payload) => submitQuiz(id, payload),
     onSuccess: (data) => {
       toast({
-        title: "Kuis Berhasil Dikirim!",
-        description: "Jawaban Anda telah berhasil dianalisis dan disimpan.",
+        title: "Quiz Successfully Submitted!",
+        description: "Your answers have been successfully analyzed and saved.",
       });
       if (onSuccess) {
         onSuccess(data);
       }
     },
     onError: (error) => {
-      const errMsg = error?.message || "Terjadi kesalahan saat mengirim kuis.";
+      const errMsg = error?.message || "An error occurred while submitting the quiz.";
       toast({
         variant: "destructive",
-        title: "Gagal Mengirim Kuis",
+        title: "Failed to Submit Quiz",
         description: errMsg,
       });
       if (onError) {
