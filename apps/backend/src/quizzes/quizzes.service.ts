@@ -7,8 +7,8 @@ import {
 import PDFDocument from 'pdfkit';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { sql, eq, inArray, and } from 'drizzle-orm';
-import { DRIZZLE } from '../database/database.module';
-import * as schema from '../database/schema';
+import { DRIZZLE } from '../common/database/database.module';
+import * as schema from '../common/database/schema';
 import { QuizDto } from './dto/quiz.dto';
 import { QuizDetailDto } from './dto/quiz-detail.dto';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';

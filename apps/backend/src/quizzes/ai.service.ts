@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { DRIZZLE } from '../database/database.module';
-import * as schema from '../database/schema';
+import { DRIZZLE } from '../common/database/database.module';
+import * as schema from '../common/database/schema';
 import { QuizzesService } from './quizzes.service';
 
 interface AiInsightResponse {

@@ -4,7 +4,7 @@ import { Pool } from 'pg';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 async function runMigration() {
   const connectionString = process.env.DATABASE_URL;
@@ -20,7 +20,7 @@ async function runMigration() {
 
   console.log('Running migrations from drizzle folder...');
   await migrate(db, {
-    migrationsFolder: path.resolve(__dirname, '../../drizzle'),
+    migrationsFolder: path.resolve(__dirname, '../../../drizzle'),
   });
   console.log('Migrations completed successfully!');
 

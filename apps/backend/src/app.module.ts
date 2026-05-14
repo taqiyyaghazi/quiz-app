@@ -2,9 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthModule } from './auth/auth.module';
-import { DatabaseModule } from './database/database.module';
+import { DatabaseModule } from './common/database/database.module';
 import { QuizzesModule } from './quizzes/quizzes.module';
-import { validate } from './config/env.validation';
+import { validate } from './common/config/env.validation';
 
 @Module({
   imports: [

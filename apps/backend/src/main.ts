@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { configureApp } from './app';
-import { configConstants } from './config/constants';
+import { configConstants } from './common/config/constants';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');

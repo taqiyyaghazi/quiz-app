@@ -5,8 +5,8 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { configConstants } from './config/constants';
-import { Environment } from './config/env.validation';
+import { configConstants } from './common/config/constants';
+import { Environment } from './common/config/env.validation';
 
 export async function configureApp(
   app: INestApplication,

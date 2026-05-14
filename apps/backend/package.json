@@ -20,8 +20,8 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "ts-node src/database/migrate.ts",
-    "db:seed": "ts-node src/database/seed.ts"
+    "db:migrate": "ts-node src/common/database/migrate.ts",
+    "db:seed": "ts-node src/common/database/seed.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
