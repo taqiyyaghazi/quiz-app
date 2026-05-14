@@ -75,21 +75,21 @@ pnpm start
 
 ### 🧪 Running Tests
 
-#### Unit Tests (Backend)
-Run standard unit tests for backend logic:
-```bash
-pnpm --filter backend test
-```
-
 #### End-to-End (E2E) Tests
 E2E tests require a separate testing database to prevent data pollution:
-```bash
-# 1. Start the test database container
-docker compose up -d db-test
 
-# 2. Run the E2E test suite
-pnpm test:e2e
-```
+1. **Setup Test Environment**:
+   Create a `test.env` file in `apps/backend/` (you can copy `test.env.example`). Ensure the `DATABASE_URL` points to the test database (default: `postgresql://admin:password@localhost:5434/quiz_db_test`).
+
+2. **Start the test database container**:
+   ```bash
+   docker compose up -d db-test
+   ```
+
+3. **Run the E2E test suite**:
+   ```bash
+   pnpm test:e2e
+   ```
 
 ---
 
