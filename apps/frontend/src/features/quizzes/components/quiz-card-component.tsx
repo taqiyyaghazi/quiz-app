@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button-component";
-import { ArrowRight, BookOpen, Clock, History } from "lucide-react";
+import { ArrowRight, BookOpen, History } from "lucide-react";
 import { Quiz } from "../types/quizzes-types";
 import { useNavigate } from "react-router-dom";
 
@@ -37,10 +37,6 @@ export function QuizCard({ quiz, onTakeQuiz }: QuizCardProps) {
       {/* Card Footer: Metadata and Action Button */}
       <div className="mt-6">
         <div className="mb-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400">
-          <span className="flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" />
-            {quiz.duration} Mins
-          </span>
           <span>{quiz.questionsCount} Questions</span>
         </div>
 

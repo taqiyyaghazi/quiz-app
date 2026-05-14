@@ -21,7 +21,6 @@ export const quizSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
-  duration: z.number(),
   createdAt: z.string(),
   questionsCount: z.number(),
 });
@@ -108,7 +107,7 @@ export const quizAttemptDetailsSchema = z.object({
 
 export type QuizAttemptDetails = z.infer<typeof quizAttemptDetailsSchema>;
 
-export const quizAttemptItemSchema = z.object({
+export const quizAttemptSchema = z.object({
   id: z.string(),
   quizId: z.string(),
   userId: z.string(),
@@ -121,10 +120,10 @@ export const quizAttemptItemSchema = z.object({
   performanceCategory: z.string(),
 });
 
-export type QuizAttemptItem = z.infer<typeof quizAttemptItemSchema>;
+export type QuizAttempt = z.infer<typeof quizAttemptSchema>;
 
 export const quizAttemptsResponseSchema = z.object({
-  attempts: z.array(quizAttemptItemSchema),
+  attempts: z.array(quizAttemptSchema),
   totalAttempts: z.number(),
   highestScore: z.number(),
   averageAccuracy: z.number(),

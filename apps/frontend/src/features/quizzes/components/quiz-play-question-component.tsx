@@ -37,7 +37,6 @@ export function QuizPlayQuestion({
   return (
     <section className="lg:col-span-9 order-1 lg:order-2 flex flex-col gap-4">
       <div className="bg-white border border-slate-100/80 rounded-2xl shadow-sm overflow-hidden flex flex-col min-h-[450px]">
-        {/* Header specs info */}
         <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-slate-200/60 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
@@ -55,16 +54,14 @@ export function QuizPlayQuestion({
           </span>
         </div>
 
-        {/* Question description body */}
         <div className="px-6 py-8 flex-1 flex flex-col justify-center">
           <h3 className="text-lg md:text-xl font-bold text-slate-900 leading-relaxed max-w-3xl">
             {currentQuestion.content}
           </h3>
 
-          {/* Choices Candidate List */}
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
             {currentQuestion.options.map((opt, optionIdx) => {
-              const letter = String.fromCharCode(65 + optionIdx); // A, B, C, D
+              const letter = String.fromCharCode(65 + optionIdx);
               const isSelected = answers[currentQuestion.id] === opt.id;
 
               return (
@@ -97,7 +94,6 @@ export function QuizPlayQuestion({
           </div>
         </div>
 
-        {/* Navigation action bar footer */}
         <div className="bg-slate-50/20 px-6 py-5 border-t border-slate-100 flex items-center justify-between gap-4">
           <Button
             onClick={onPrevQuestion}

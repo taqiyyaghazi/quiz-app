@@ -42,7 +42,6 @@ export function Modal({
     }
   }, [isOpen]);
 
-  // Lock body scroll and register Esc key press when visible
   useEffect(() => {
     if (shouldRender) {
       document.body.style.overflow = "hidden";
@@ -84,12 +83,10 @@ export function Modal({
       <div
         className={cn(
           "relative flex w-full flex-col bg-white shadow-xl transition-all duration-300 ease-out overflow-hidden",
-          // Mobile styles: bottom sheet sliding up
           "max-h-[90vh] rounded-t-3xl rounded-b-none border-t border-slate-100/80",
           isVisible
             ? "translate-y-0 opacity-100"
             : "translate-y-full opacity-0",
-          // Desktop styles: centered dialog popping and scaling
           "sm:max-h-[85vh] sm:rounded-2xl sm:border sm:border-slate-100",
           isVisible
             ? "sm:scale-100 sm:translate-y-0 sm:opacity-100"
@@ -98,12 +95,10 @@ export function Modal({
           className,
         )}
       >
-        {/* Mobile slide-up drag bar */}
         <div className="flex justify-center py-2 bg-slate-50/50 sm:hidden">
           <div className="h-1.5 w-12 rounded-full bg-slate-200" />
         </div>
 
-        {/* Modal header */}
         {(title || showCloseButton) && (
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
             <div>
@@ -130,7 +125,6 @@ export function Modal({
           </div>
         )}
 
-        {/* Modal main content */}
         <div className="flex-1 overflow-y-auto">{children}</div>
       </div>
     </div>

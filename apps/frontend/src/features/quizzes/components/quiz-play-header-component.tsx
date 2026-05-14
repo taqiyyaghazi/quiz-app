@@ -1,14 +1,10 @@
-import { Clock, ArrowLeft, Sparkles } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ArrowLeft, Sparkles } from "lucide-react";
 
 interface QuizPlayHeaderProps {
   title: string;
   onExitClick: () => void;
   answeredCount: number;
   totalQuestions: number;
-  timeLeft: number;
-  isLowTime: boolean;
-  formatTime: (seconds: number) => string;
 }
 
 export function QuizPlayHeader({
@@ -16,9 +12,6 @@ export function QuizPlayHeader({
   onExitClick,
   answeredCount,
   totalQuestions,
-  timeLeft,
-  isLowTime,
-  formatTime,
 }: QuizPlayHeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-100 bg-white/80 backdrop-blur-md">
@@ -40,35 +33,14 @@ export function QuizPlayHeader({
           </div>
         </div>
 
-        {/* Gamified Stat Bar */}
+
         <div className="flex items-center gap-4">
-          <div className="hidden lg:flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+          <div className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
             <Sparkles className="h-3.5 w-3.5 text-amber-500 animate-pulse" />
             <span>
               Progress:{" "}
               <strong className="text-slate-900">{answeredCount}</strong> /{" "}
               {totalQuestions}
-            </span>
-          </div>
-
-          {/* Countdown widget */}
-          <div
-            className={cn(
-              "flex items-center gap-2 rounded-2xl px-4 py-2 transition-all duration-300",
-              isLowTime
-                ? "bg-red-50 border border-red-100 text-red-600 animate-pulse shake-lowtime"
-                : "bg-slate-900 text-white shadow-md shadow-slate-900/10",
-            )}
-          >
-            <Clock
-              className={cn(
-                "h-4 w-4",
-                isLowTime && "animate-spin text-red-500",
-              )}
-              style={{ animationDuration: isLowTime ? "3s" : "1s" }}
-            />
-            <span className="font-mono text-sm font-bold tracking-wider">
-              {formatTime(timeLeft)}
             </span>
           </div>
         </div>

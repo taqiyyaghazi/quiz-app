@@ -43,7 +43,6 @@ export class QuizzesService {
         id: schema.quizzes.id,
         title: schema.quizzes.title,
         description: schema.quizzes.description,
-        duration: schema.quizzes.duration,
         createdAt: schema.quizzes.createdAt,
         questionsCount: sql<number>`cast(count(${schema.questions.id}) as int)`,
       })
@@ -61,7 +60,6 @@ export class QuizzesService {
         id: schema.quizzes.id,
         title: schema.quizzes.title,
         description: schema.quizzes.description,
-        duration: schema.quizzes.duration,
         createdAt: schema.quizzes.createdAt,
       })
       .from(schema.quizzes)
@@ -126,7 +124,6 @@ export class QuizzesService {
       id: quiz.id,
       title: quiz.title,
       description: quiz.description,
-      duration: quiz.duration,
       createdAt: quiz.createdAt,
       questions: questionsList,
     };

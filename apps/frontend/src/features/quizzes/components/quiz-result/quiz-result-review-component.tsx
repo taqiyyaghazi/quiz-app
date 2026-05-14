@@ -13,7 +13,7 @@ export function QuizResultReview({
   questions,
   answers,
 }: QuizResultReviewProps) {
-  // Accordion states
+
   const [expandedQuestionIds, setExpandedQuestionIds] = useState<
     Record<string, boolean>
   >({});

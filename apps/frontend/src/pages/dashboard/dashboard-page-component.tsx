@@ -10,7 +10,7 @@ export default function DashboardPage() {
     <div className="min-h-screen flex flex-col bg-slate-50/50">
       <Navbar />
       <main className="flex-1 container mx-auto px-4 py-8">
-        {/* Header Section */}
+
         <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
@@ -27,7 +27,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Quiz List Container */}
+
         <div className="relative">
           <QuizList />
         </div>

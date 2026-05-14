@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuizDetail, QuizDetailSkeleton } from "@/features/quizzes";
-import { QuizPlay } from "@/features/quizzes/components/quiz-play-component";
+import { useQuizDetail, QuizDetailSkeleton, QuizPlay } from "@/features/quizzes";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { useQuizStore } from "@/features/quizzes/store/use-quiz-store";
 import { Button } from "@/components/ui/button-component";
@@ -21,7 +20,6 @@ export default function QuizDetailPage() {
 
   useDocumentTitle(quiz ? `Playing: ${quiz.title}` : "Quiz Assessment");
 
-  // Prevent accidental page reloads or navigations during an active quiz session
   useEffect(() => {
     if (!quiz || isCompleted) return;
 

@@ -32,10 +32,14 @@ export async function apiClient<T>(
       message: "An unexpected error occurred.",
     }));
 
+    const isPublicRoute = ["/", "/auth/register"].includes(
+      window.location.pathname,
+    );
+
     if (
       response.status === HTTP_STATUS.UNAUTHORIZED &&
       error.code === "UNAUTHORIZED" &&
-      window.location.pathname !== "/"
+      !isPublicRoute
     ) {
       const returnTo = window.location.pathname;
       window.location.href = `/?expired=true&returnTo=${encodeURIComponent(returnTo)}`;

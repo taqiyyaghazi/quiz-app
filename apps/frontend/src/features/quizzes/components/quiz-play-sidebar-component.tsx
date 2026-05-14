@@ -45,16 +45,11 @@ export function QuizPlaySidebar({
               )}
             >
               {idx + 1}
-              {/* Miniature answered dot */}
-              {isAnswered && !isActive && (
-                <span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-indigo-500" />
-              )}
             </button>
           );
         })}
       </div>
 
-      {/* Quick status board */}
       <div className="mt-6 pt-4 border-t border-slate-100 space-y-2 text-xs">
         <div className="flex items-center justify-between text-slate-500">
           <span className="flex items-center gap-1.5">

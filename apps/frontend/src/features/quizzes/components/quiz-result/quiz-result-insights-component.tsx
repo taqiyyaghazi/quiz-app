@@ -9,13 +9,17 @@ import {
   Star,
   Loader2,
   LucideIcon,
+  RotateCcw,
 } from "lucide-react";
 import { AiInsight } from "../../types/quizzes-types";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button-component";
 
 interface QuizResultInsightsProps {
   insights?: AiInsight[];
   isLoading?: boolean;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }
 
 const iconMap: Record<string, LucideIcon> = {
@@ -45,6 +49,8 @@ const iconStyles: Record<string, string> = {
 export const QuizResultInsights: React.FC<QuizResultInsightsProps> = ({
   insights,
   isLoading,
+  onRefresh,
+  isRefreshing,
 }) => {
   if (isLoading) {
     return (
@@ -79,6 +85,18 @@ export const QuizResultInsights: React.FC<QuizResultInsightsProps> = ({
             Generating insights to help you improve... Please refresh in a
             moment.
           </p>
+          <Button
+            onClick={onRefresh}
+            disabled={isRefreshing || isLoading}
+            variant="outline"
+            size="sm"
+            className="mt-4 gap-2 border-slate-200 hover:bg-white hover:text-indigo-600 transition-all font-semibold"
+          >
+            <RotateCcw
+              className={cn("h-4 w-4", isRefreshing && "animate-spin")}
+            />
+            {isRefreshing ? "Refreshing..." : "Refresh Insights"}
+          </Button>
         </div>
       </div>
     );
@@ -125,7 +143,7 @@ export const QuizResultInsights: React.FC<QuizResultInsightsProps> = ({
                 </div>
               </div>
 
-              {/* Decorative gradient corner */}
+
               <div className="absolute top-0 right-0 p-1 opacity-10 group-hover:opacity-20 transition-opacity">
                 <IconComponent className="w-12 h-12 -mr-4 -mt-4 rotate-12" />
               </div>

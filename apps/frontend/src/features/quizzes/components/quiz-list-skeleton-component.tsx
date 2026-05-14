@@ -8,15 +8,15 @@ export function QuizListSkeleton() {
         >
           <div>
             <div className="flex items-center justify-between">
-              {/* Tag skeleton */}
+
               <div className="h-5 w-20 animate-pulse rounded-full bg-slate-200" />
-              {/* Icon skeleton */}
+
               <div className="h-9 w-9 animate-pulse rounded-xl bg-slate-200" />
             </div>
 
-            {/* Title skeleton */}
+
             <div className="mt-5 h-6 w-3/4 animate-pulse rounded bg-slate-200/80" />
-            {/* Description skeleton */}
+
             <div className="mt-3 space-y-2">
               <div className="h-3.5 w-full animate-pulse rounded bg-slate-200/60" />
               <div className="h-3.5 w-5/6 animate-pulse rounded bg-slate-200/60" />
@@ -25,12 +25,12 @@ export function QuizListSkeleton() {
           </div>
 
           <div className="mt-6 pt-4 border-t border-slate-100/60">
-            {/* Metadata skeleton */}
+
             <div className="mb-4 flex items-center justify-between">
               <div className="h-3.5 w-16 animate-pulse rounded bg-slate-200/50" />
               <div className="h-3.5 w-20 animate-pulse rounded bg-slate-200/50" />
             </div>
-            {/* Button skeleton */}
+
             <div className="h-10 w-full animate-pulse rounded-md bg-slate-200/80" />
           </div>
         </div>

@@ -11,7 +11,6 @@ const seedData = [
     title: 'Web Frontend Fundamentals',
     description:
       'Master the core building blocks of the web: HTML5, CSS3, and Accessibility.',
-    duration: 15,
     questions: [
       {
         content: 'Which HTML element is used for the largest heading?',
@@ -173,7 +172,6 @@ const seedData = [
     title: 'Advanced JavaScript',
     description:
       'Test your knowledge on modern ES6+, closures, event loop, and asynchronous patterns.',
-    duration: 20,
     questions: [
       {
         content:
@@ -330,7 +328,6 @@ const seedData = [
     title: 'TypeScript for Professionals',
     description:
       'Challenge your understanding of strict typing, interfaces, generics, and utility types.',
-    duration: 15,
     questions: [
       {
         content: 'What is the main purpose of TypeScript?',
@@ -504,7 +501,6 @@ const seedData = [
     title: 'React.js Power',
     description:
       'Test your React expertise: Hooks, Context API, state management, and reconciliation.',
-    duration: 18,
     questions: [
       {
         content:
@@ -669,7 +665,6 @@ const seedData = [
     title: 'NestJS Backend Development',
     description:
       'Learn NestJS architecture: Dependency Injection, Controllers, Providers, and Guards.',
-    duration: 20,
     questions: [
       {
         content: 'Which decorator is required for every NestJS module?',
@@ -832,7 +827,6 @@ const seedData = [
     title: 'Node.js Runtime Deep Dive',
     description:
       'Explore the internals of Node.js: Event Loop, Streams, and Buffer management.',
-    duration: 12,
     questions: [
       {
         content: 'Node.js is built on which JavaScript engine?',
@@ -995,8 +989,7 @@ const seedData = [
   {
     title: 'PostgreSQL & SQL Mastery',
     description:
-      'Relational database concepts: Joins, Indexing, Transactions, and Normalization.',
-    duration: 15,
+      'Master relational databases, complex queries, indexing, and performance tuning.',
     questions: [
       {
         content: 'What does SQL stand for?',
@@ -1165,8 +1158,7 @@ const seedData = [
   {
     title: 'Docker & DevOps Essentials',
     description:
-      'Master containerization with Docker and understand CI/CD workflows.',
-    duration: 15,
+      'Understand containerization, orchestration with Kubernetes, and CI/CD pipelines.',
     questions: [
       {
         content: 'What is a Docker Image?',
@@ -1355,7 +1347,6 @@ const seedData = [
     title: 'Git Mastery & Workflow',
     description:
       'Learn Git internals, branching strategies, and efficient collaboration techniques.',
-    duration: 10,
     questions: [
       {
         content: 'What is the command to initialize a new Git repository?',
@@ -1526,8 +1517,7 @@ const seedData = [
   {
     title: 'Software Security & OWASP',
     description:
-      'Understand common web vulnerabilities and how to protect your applications.',
-    duration: 15,
+      'Identify and mitigate web vulnerabilities, implement secure auth, and protect data.',
     questions: [
       {
         content: 'What does "XSS" stand for?',
@@ -1728,7 +1718,6 @@ async function runSeed() {
       .values({
         title: quizEntry.title,
         description: quizEntry.description,
-        duration: quizEntry.duration,
       })
       .returning();
 

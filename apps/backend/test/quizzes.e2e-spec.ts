@@ -61,7 +61,6 @@ describe('QuizzesController (e2e)', () => {
         .values({
           title: 'Test Quiz',
           description: 'Test Description',
-          duration: 15,
         })
         .returning();
 

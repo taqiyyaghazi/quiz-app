@@ -9,6 +9,9 @@ interface UseQuizAttemptArgs {
   enabled?: boolean;
 }
 
+const STALE_TIME = 1000 * 60 * 5;
+const GC_TIME = 1000 * 60 * 10;
+
 export function useQuizAttempt({
   quizId,
   attemptId,
@@ -18,7 +21,7 @@ export function useQuizAttempt({
     queryKey: QUERY_KEYS.quizzes.attempt(quizId, attemptId),
     queryFn: () => getQuizAttemptDetails(quizId, attemptId),
     enabled: !!quizId && !!attemptId && enabled,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: STALE_TIME,
+    gcTime: GC_TIME,
   });
 }

@@ -19,7 +19,6 @@ export const quizzes = pgTable('quizzes', {
   id: uuid('id').defaultRandom().primaryKey(),
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description').notNull(),
-  duration: integer('duration').default(10).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

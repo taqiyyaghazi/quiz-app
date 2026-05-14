@@ -16,6 +16,7 @@ Dokumen ini mendefinisikan standar pengodean, arsitektur, dan praktik terbaik ya
 - **Sentralisasi Konfigurasi**: Standar kualitas kode dibagikan secara terpusat melalui paket internal di folder `packages/`:
   - [@repo/eslint-config](file:///d:/code/quiz-app/packages/eslint-config): Pengaturan ESLint bersama (`base.js`, `nest.js`, `react-internal.js`).
   - [@repo/typescript-config](file:///d:/code/quiz-app/packages/typescript-config): Konfigurasi TypeScript dasar (`base.json`, `nestjs.json`, `vite.json`, `react-library.json`).
+- **Kualitas Kode & Penamaan**: Prioritaskan penamaan variabel, fungsi, dan kelas yang jelas dan deskriptif untuk meminimalkan penggunaan komentar. Kode harus bersifat *self-documenting* di mana logika dapat dipahami langsung dari namanya.
 - **Konfigurasi Global & Bersama**: Aturan linting dan pemformatan dijalankan secara monorepo menggunakan perintah di root:
   - `pnpm lint`: Menjalankan eslint untuk memeriksa dan memperbaiki otomatis masalah penulisan.
   - `pnpm format`: Memformat seluruh file TypeScript, CSS, dan Markdown menggunakan **Prettier**.
@@ -52,6 +53,7 @@ Dokumen ini mendefinisikan standar pengodean, arsitektur, dan praktik terbaik ya
 - **Batasan Fitur Terisolasi**: Struktur kode front-end harus modular dan dikelompokkan per domain fungsional (contoh: [apps/frontend/src/features/auth](file:///d:/code/quiz-app/apps/frontend/src/features/auth)). Simpan komponen, custom hooks, file API fetching (`auth-api.ts`), tipe data (`auth-types.ts`), dan sub-elemen terkait secara lokal di dalam folder fitur tersebut. Hindari menaruh utilitas atau tipe spesifik di level global.
 - **Sufiks Nama File Komponen**: Untuk memudahkan identifikasi struktur file di dalam direktori, komponen fungsional yang merepresentasikan entitas spesifik wajib menggunakan sufiks nama file `*-component.tsx` (contoh: `register-form-component.tsx`, `navbar-component.tsx`).
 - **Path Alias**: Gunakan alias `@/` untuk mengimpor file dari akar direktori frontend (contoh: `@/config`, `@/lib/api-client`, `@/components`).
+- **Dekosposisi Komponen**: Jika kode sebuah komponen menjadi terlalu panjang atau kompleks (misal > 200 baris), bagi komponen tersebut menjadi beberapa sub-komponen yang lebih kecil di dalam folder fitur yang sama untuk menjaga keterbacaan dan kemudahan pengujian.
 
 ### B. Validasi Form & Sinkronisasi Tipe
 

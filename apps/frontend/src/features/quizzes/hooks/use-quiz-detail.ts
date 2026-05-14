@@ -3,8 +3,8 @@ import { getQuizDetail } from "../api/quizzes-api";
 import { QUERY_KEYS } from "@/config";
 import { QuizDetail } from "../types/quizzes-types";
 
-const STALE_TIME = 1000 * 60 * 2; // 2 minutes
-const GC_TIME = 1000 * 60 * 5; // 5 minutes
+const STALE_TIME = 1000 * 60 * 2;
+const GC_TIME = 1000 * 60 * 5;
 
 export function useQuizDetail(id: string) {
   return useQuery<QuizDetail>({

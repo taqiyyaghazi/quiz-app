@@ -41,7 +41,6 @@ export function Navbar() {
 
         {user && (
           <>
-            {/* Desktop View */}
             <div className="hidden md:flex items-center space-x-6">
               <div className="flex flex-col items-end">
                 <span className="text-sm font-medium leading-none">
@@ -59,10 +58,6 @@ export function Navbar() {
               </Button>
             </div>
 
-            {/* Mobile View */}
-            <div className="md:block hidden md:!hidden">
-              {/* Just a hack to keep tailwind classes simple without warning */}
-            </div>
             <div className="md:hidden">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

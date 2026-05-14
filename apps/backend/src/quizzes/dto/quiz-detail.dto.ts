@@ -99,15 +99,6 @@ export class QuizDetailDto {
   description!: string;
 
   @ApiProperty({
-    example: 10,
-    description: 'The duration of the quiz in minutes',
-  })
-  @IsInt()
-  @Min(1)
-  @IsNotEmpty()
-  duration!: number;
-
-  @ApiProperty({
     example: '2026-05-13T02:34:26.000Z',
     description: 'The timestamp of when the quiz was created',
   })

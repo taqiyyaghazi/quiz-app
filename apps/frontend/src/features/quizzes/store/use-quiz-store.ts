@@ -3,16 +3,14 @@ import { persist, createJSONStorage } from "zustand/middleware";
 
 interface QuizState {
   activeQuizId: string | null;
-  answers: Record<string, string>; // Maps questionId -> optionId
-  timeLeft: number; // in seconds
+  answers: Record<string, string>;
   currentQuestionIndex: number;
   isCompleted: boolean;
-  initQuiz: (quizId: string, durationInMinutes: number) => void;
+  initQuiz: (quizId: string) => void;
   setAnswer: (questionId: string, optionId: string) => void;
   nextQuestion: (totalQuestionsCount: number) => void;
   prevQuestion: () => void;
   goToQuestion: (index: number) => void;
-  tickTime: () => void;
   resetQuiz: () => void;
   completeQuiz: () => void;
 }
@@ -22,21 +20,17 @@ export const useQuizStore = create<QuizState>()(
     (set) => ({
       activeQuizId: null,
       answers: {},
-      timeLeft: 0,
       currentQuestionIndex: 0,
       isCompleted: false,
-
-      initQuiz: (quizId, durationInMinutes) =>
+      initQuiz: (quizId) =>
         set((state) => {
-          // Jika kuis yang sama sudah berjalan dan ada statenya, jangan reset
           if (state.activeQuizId === quizId) {
             return state;
           }
-          // Jika ini kuis baru, inisialisasi ulang
+
           return {
             activeQuizId: quizId,
             answers: {},
-            timeLeft: durationInMinutes * 60,
             currentQuestionIndex: 0,
             isCompleted: false,
           };
@@ -71,28 +65,11 @@ export const useQuizStore = create<QuizState>()(
           currentQuestionIndex: index,
         }),
 
-      tickTime: () =>
-        set((state) => {
-          if (!state.activeQuizId || state.isCompleted) {
-            return state;
-          }
-          const nextTime = state.timeLeft - 1;
-          if (nextTime <= 0) {
-            return {
-              timeLeft: 0,
-              isCompleted: true,
-            };
-          }
-          return {
-            timeLeft: nextTime,
-          };
-        }),
 
       resetQuiz: () =>
         set({
           activeQuizId: null,
           answers: {},
-          timeLeft: 0,
           currentQuestionIndex: 0,
           isCompleted: false,
         }),
@@ -104,7 +81,7 @@ export const useQuizStore = create<QuizState>()(
     }),
     {
       name: "quiz-storage",
-      storage: createJSONStorage(() => sessionStorage), // Simpan di sessionStorage agar persistent di reload tapi hilang jika tab ditutup
+      storage: createJSONStorage(() => sessionStorage),
     },
   ),
 );

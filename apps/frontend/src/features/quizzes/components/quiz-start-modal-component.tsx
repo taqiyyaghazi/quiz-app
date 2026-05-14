@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button-component";
 import { cn } from "@/lib/utils";
 import {
   BookOpen,
-  Clock,
   Sparkles,
   X,
   AlertCircle,
@@ -77,23 +76,17 @@ export function QuizStartModal({
       <div
         className={cn(
           "relative flex w-full flex-col bg-white shadow-xl transition-all duration-300 ease-out overflow-hidden",
-          // Mobile styles: bottom sheet
           "max-h-[90vh] rounded-t-3xl rounded-b-none border-t border-slate-100/80",
-          isVisible
-            ? "translate-y-0 opacity-100"
-            : "translate-y-full opacity-0",
-          // Desktop styles: centered modal popup
+          isVisible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0",
           "sm:max-h-[85vh] sm:max-w-lg sm:rounded-2xl sm:border sm:border-slate-100",
           isVisible
             ? "sm:scale-100 sm:translate-y-0 sm:opacity-100"
             : "sm:scale-95 sm:translate-y-4 sm:opacity-0",
         )}
       >
-        {/* Mobile drag handle */}
         <div className="flex justify-center py-2.5 bg-slate-50/50 sm:hidden">
           <div className="h-1.5 w-12 rounded-full bg-slate-200" />
         </div>
-        {/* Banner with minimalist background */}
         <div className="relative flex items-center justify-between border-b border-slate-100 px-6 pb-5 pt-3 sm:py-5 bg-slate-50/50">
           <div className="flex items-center gap-3">
             <div className="rounded-xl p-2.5 bg-slate-100 text-slate-600 shadow-sm">
@@ -118,7 +111,6 @@ export function QuizStartModal({
           </button>
         </div>
 
-        {/* Modal Content body */}
         <div className="px-6 py-6 overflow-y-auto flex-1">
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">
             {activeQuiz.title}
@@ -127,25 +119,16 @@ export function QuizStartModal({
             {activeQuiz.description}
           </p>
 
-          {/* Metadata Metrics grid */}
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/50 p-3 text-center border border-slate-100/50">
-              <Clock className="h-4 w-4 text-slate-500" />
-              <span className="mt-1.5 text-xs font-semibold text-slate-700">
-                {activeQuiz.duration} Mins
-              </span>
-              <span className="text-[10px] text-slate-400">Time Limit</span>
-            </div>
-            <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/50 p-3 text-center border border-slate-100/50">
-              <HelpCircle className="h-4 w-4 text-slate-500" />
-              <span className="mt-1.5 text-xs font-semibold text-slate-700">
+          <div className="mt-6">
+            <div className="flex flex-col items-center justify-center rounded-xl bg-slate-50/50 p-4 text-center border border-slate-100/50">
+              <HelpCircle className="h-5 w-5 text-slate-500" />
+              <span className="mt-1.5 text-sm font-semibold text-slate-700">
                 {activeQuiz.questionsCount} Questions
               </span>
               <span className="text-[10px] text-slate-400">Total Items</span>
             </div>
           </div>
 
-          {/* Rules/Instructions */}
           <div className="mt-6">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Rules & Instructions
@@ -154,8 +137,7 @@ export function QuizStartModal({
               <div className="flex items-start gap-2.5 text-xs text-slate-500">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <p>
-                  The timer will start running immediately after you press the{" "}
-                  <strong>Start Quiz</strong> button.
+                  Take your time to answer each question carefully. There is no time limit.
                 </p>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-slate-500">
@@ -178,7 +160,6 @@ export function QuizStartModal({
           </div>
         </div>
 
-        {/* Modal Action Buttons Footer */}
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/30 px-6 py-4">
           <button
             onClick={onClose}

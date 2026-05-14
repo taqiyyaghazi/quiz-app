@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   useQuizAttempt,
   QuizResultView,
   QuizAttemptSkeleton,
+  QuizStartModal,
 } from "@/features/quizzes";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button-component";
@@ -15,8 +17,16 @@ export default function QuizAttemptPage() {
     attemptId: string;
   }>();
   const navigate = useNavigate();
+  const [isStartModalOpen, setIsStartModalOpen] = useState(false);
 
-  const { data, isLoading, isError, error } = useQuizAttempt({
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+  } = useQuizAttempt({
     quizId: quizId || "",
     attemptId: attemptId || "",
   });
@@ -73,8 +83,17 @@ export default function QuizAttemptPage() {
           result={data.result}
           quizDetail={data.quizDetail}
           onBackToDashboard={() => navigate("/dashboard")}
+          onRetake={() => setIsStartModalOpen(true)}
+          onRefresh={refetch}
+          isRefreshing={isRefetching}
         />
       </div>
+
+      <QuizStartModal
+        quiz={isStartModalOpen ? data.quizDetail : null}
+        onClose={() => setIsStartModalOpen(false)}
+        onConfirm={() => navigate(`/quiz/${quizId}`)}
+      />
     </div>
   );
 }

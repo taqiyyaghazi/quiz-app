@@ -3,8 +3,8 @@ import { getMe } from "../api/auth-api";
 import { QUERY_KEYS } from "@/config";
 import { User } from "../types/auth-types";
 
-const STALE_TIME = 1000 * 60 * 5; // 5 minutes
-const GC_TIME = 1000 * 60 * 10; // 10 minutes
+const STALE_TIME = 1000 * 60 * 5;
+const GC_TIME = 1000 * 60 * 10;
 
 export function useAuth() {
   return useQuery<User>({
