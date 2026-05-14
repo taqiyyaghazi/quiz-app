@@ -42,6 +42,9 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "test:e2e": {
+      "cache": false
     }
   }
 }

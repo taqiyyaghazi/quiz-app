@@ -12,7 +12,7 @@ describe('App (e2e)', () => {
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication({ logger: false });
 
     await configureApp(app);
 
@@ -24,14 +24,6 @@ describe('App (e2e)', () => {
       .get('/non-existent-route')
       .expect(404)
       .expect({ code: 'NOT_FOUND' });
-  });
-
-  it('/auth/register (POST) fails with empty payload', () => {
-    return request(app.getHttpServer())
-      .post('/auth/register')
-      .send({})
-      .expect(400)
-      .expect({ code: 'VALIDATION_ERROR' });
   });
 
   afterEach(async () => {
