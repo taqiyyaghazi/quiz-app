@@ -1,22 +1,13 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { AppModule } from './../src/app.module';
-import { configureApp } from './../src/app';
+import { setupTestApp } from './test-utils';
 
 describe('App (e2e)', () => {
   let app: INestApplication;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication({ logger: false });
-
-    await configureApp(app);
-
-    await app.init();
+  beforeAll(async () => {
+    const testApp = await setupTestApp();
+    app = testApp.app;
   });
 
   it('unmapped routes return 404 NOT_FOUND', () => {
@@ -26,7 +17,7 @@ describe('App (e2e)', () => {
       .expect({ code: 'NOT_FOUND' });
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
     await app.close();
   });
 });

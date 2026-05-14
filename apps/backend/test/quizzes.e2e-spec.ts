@@ -1,18 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { AppModule } from './../src/app.module';
-import { configureApp } from './../src/app';
-import { DRIZZLE } from './../src/common/database/database.module';
 import * as schema from './../src/common/database/schema';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { eq } from 'drizzle-orm';
-import * as dotenv from 'dotenv';
-import * as path from 'path';
 import { QUIZ_ERROR_CODES } from './../src/quizzes/quizzes.constants';
-
-dotenv.config({ path: path.join(__dirname, '..', 'test.env') });
-process.env.GEMINI_API_KEY = process.env.GEMINI_API_KEY || 'mock_key';
+import { setupTestApp, cleanupDatabase, getAuthCookie } from './test-utils';
 
 describe('QuizzesController (e2e)', () => {
   let app: INestApplication;
@@ -33,31 +25,14 @@ describe('QuizzesController (e2e)', () => {
   };
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+    const testApp = await setupTestApp();
+    app = testApp.app;
+    db = testApp.db;
 
-    app = moduleFixture.createNestApplication({ logger: false });
-    await configureApp(app);
-    await app.init();
+    await cleanupDatabase(db);
 
-    db = app.get<NodePgDatabase<typeof schema>>(DRIZZLE);
-
-    await db.delete(schema.users);
-
-    // Register & Login Test User
-    await request(app.getHttpServer()).post('/auth/register').send(testUser);
-    const loginRes = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email: testUser.email, password: testUser.password });
-    authCookie = loginRes.get('Set-Cookie');
-
-    // Register & Login Other User
-    await request(app.getHttpServer()).post('/auth/register').send(otherUser);
-    const otherLoginRes = await request(app.getHttpServer())
-      .post('/auth/login')
-      .send({ email: otherUser.email, password: otherUser.password });
-    otherAuthCookie = otherLoginRes.get('Set-Cookie');
+    authCookie = await getAuthCookie(app, testUser);
+    otherAuthCookie = await getAuthCookie(app, otherUser);
   });
 
   beforeEach(async () => {
@@ -130,7 +105,7 @@ describe('QuizzesController (e2e)', () => {
         })
         .returning();
 
-      const [q1] = await db
+      const [question1] = await db
         .insert(schema.questions)
         .values({
           quizId: quiz.id,
@@ -140,8 +115,8 @@ describe('QuizzesController (e2e)', () => {
         .returning();
 
       await db.insert(schema.options).values([
-        { questionId: q1.id, content: 'Opt 1', isCorrect: true },
-        { questionId: q1.id, content: 'Opt 2', isCorrect: false },
+        { questionId: question1.id, content: 'Opt 1', isCorrect: true },
+        { questionId: question1.id, content: 'Opt 2', isCorrect: false },
       ]);
 
       const response = await request(app.getHttpServer())
@@ -171,23 +146,23 @@ describe('QuizzesController (e2e)', () => {
         .returning();
       quizId = quiz.id;
 
-      const [q] = await db
+      const [question] = await db
         .insert(schema.questions)
         .values({ quizId, content: 'Q1', category: 'General', pointValue: 20 })
         .returning();
-      questionId = q.id;
+      questionId = question.id;
 
-      const [o1] = await db
+      const [option1] = await db
         .insert(schema.options)
         .values({ questionId, content: 'Correct', isCorrect: true })
         .returning();
-      correctOptionId = o1.id;
+      correctOptionId = option1.id;
 
-      const [o2] = await db
+      const [option2] = await db
         .insert(schema.options)
         .values({ questionId, content: 'Wrong', isCorrect: false })
         .returning();
-      wrongOptionId = o2.id;
+      wrongOptionId = option2.id;
     });
 
     it('should submit successfully and calculate score', async () => {
@@ -244,7 +219,7 @@ describe('QuizzesController (e2e)', () => {
         .insert(schema.quizzes)
         .values({ title: 'Other Quiz', description: 'Desc' })
         .returning();
-      const [otherQ] = await db
+      const [otherQuestion] = await db
         .insert(schema.questions)
         .values({
           quizId: otherQuiz.id,
@@ -257,7 +232,7 @@ describe('QuizzesController (e2e)', () => {
         .post(`/quizzes/${quizId}/submit`)
         .set('Cookie', authCookie)
         .send({
-          answers: [{ questionId: otherQ.id, optionId: correctOptionId }],
+          answers: [{ questionId: otherQuestion.id, optionId: correctOptionId }],
         });
 
       expect(response.status).toBe(400);
@@ -265,13 +240,13 @@ describe('QuizzesController (e2e)', () => {
     });
 
     it('should fail with OPTION_QUESTION_MISMATCH if option belongs to another question', async () => {
-      const [q2] = await db
+      const [question2] = await db
         .insert(schema.questions)
         .values({ quizId, content: 'Q2', category: 'General' })
         .returning();
-      const [o2] = await db
+      const [option2] = await db
         .insert(schema.options)
-        .values({ questionId: q2.id, content: 'Q2 Opt', isCorrect: true })
+        .values({ questionId: question2.id, content: 'Q2 Opt', isCorrect: true })
         .returning();
 
       const response = await request(app.getHttpServer())
@@ -279,8 +254,8 @@ describe('QuizzesController (e2e)', () => {
         .set('Cookie', authCookie)
         .send({
           answers: [
-            { questionId, optionId: o2.id }, // Correct option for Q2 being used for Q1
-            { questionId: q2.id, optionId: correctOptionId }, // Correct option for Q1 being used for Q2
+            { questionId, optionId: option2.id }, // Correct option for Q2 being used for Q1
+            { questionId: question2.id, optionId: correctOptionId }, // Correct option for Q1 being used for Q2
           ],
         });
 
@@ -297,48 +272,48 @@ describe('QuizzesController (e2e)', () => {
         .insert(schema.quizzes)
         .values({ title: 'Attempt Quiz', description: 'Desc' })
         .returning();
-      const [q] = await db
+      const [question] = await db
         .insert(schema.questions)
         .values({ quizId: quiz.id, content: 'Q', category: 'Math' })
         .returning();
-      const [o] = await db
+      const [option] = await db
         .insert(schema.options)
-        .values({ questionId: q.id, content: 'O', isCorrect: true })
+        .values({ questionId: question.id, content: 'O', isCorrect: true })
         .returning();
 
-      const submitRes = await request(app.getHttpServer())
+      const submitResponse = await request(app.getHttpServer())
         .post(`/quizzes/${quiz.id}/submit`)
         .set('Cookie', authCookie)
         .send({
-          answers: [{ questionId: q.id, optionId: o.id }],
+          answers: [{ questionId: question.id, optionId: option.id }],
         });
 
-      const attemptId = submitRes.body.result.attemptId;
+      const attemptId = submitResponse.body.result.attemptId;
 
-      const listRes = await request(app.getHttpServer())
+      const listResponse = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts`)
         .set('Cookie', authCookie);
 
-      expect(listRes.status).toBe(200);
-      expect(listRes.body.result).toHaveLength(1);
-      expect(listRes.body.result[0].id).toBe(attemptId);
+      expect(listResponse.status).toBe(200);
+      expect(listResponse.body.result).toHaveLength(1);
+      expect(listResponse.body.result[0].id).toBe(attemptId);
 
-      const detailRes = await request(app.getHttpServer())
+      const detailResponse = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}`)
         .set('Cookie', authCookie);
-      expect(detailRes.status).toBe(200);
-      expect(detailRes.body.result.result.attemptId).toBe(attemptId);
-      expect(detailRes.body.result.result.performanceCategory).toBeDefined();
+      expect(detailResponse.status).toBe(200);
+      expect(detailResponse.body.result.result.attemptId).toBe(attemptId);
+      expect(detailResponse.body.result.result.performanceCategory).toBeDefined();
 
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      const finalDetailRes = await request(app.getHttpServer())
+      const finalDetailResponse = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}`)
         .set('Cookie', authCookie);
 
-      expect(finalDetailRes.body.result.result.aiInsights).toBeDefined();
+      expect(finalDetailResponse.body.result.result.aiInsights).toBeDefined();
       expect(
-        finalDetailRes.body.result.result.aiInsights!.length,
+        finalDetailResponse.body.result.result.aiInsights!.length,
       ).toBeGreaterThan(0);
     });
 
@@ -347,32 +322,32 @@ describe('QuizzesController (e2e)', () => {
         .insert(schema.quizzes)
         .values({ title: 'Private Quiz', description: 'Desc' })
         .returning();
-      const [q] = await db
+      const [question] = await db
         .insert(schema.questions)
         .values({ quizId: quiz.id, content: 'Q', category: 'Math' })
         .returning();
-      const [o] = await db
+      const [option] = await db
         .insert(schema.options)
-        .values({ questionId: q.id, content: 'O', isCorrect: true })
+        .values({ questionId: question.id, content: 'O', isCorrect: true })
         .returning();
 
       // User 1 submits
-      const submitRes = await request(app.getHttpServer())
+      const submitResponse = await request(app.getHttpServer())
         .post(`/quizzes/${quiz.id}/submit`)
         .set('Cookie', authCookie)
         .send({
-          answers: [{ questionId: q.id, optionId: o.id }],
+          answers: [{ questionId: question.id, optionId: option.id }],
         });
 
-      const attemptId = submitRes.body.result.attemptId;
+      const attemptId = submitResponse.body.result.attemptId;
 
       // User 2 tries to access it
-      const detailRes = await request(app.getHttpServer())
+      const detailResponse = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}`)
         .set('Cookie', otherAuthCookie);
 
-      expect(detailRes.status).toBe(404);
-      expect(detailRes.body.code).toBe(QUIZ_ERROR_CODES.ATTEMPT_NOT_FOUND);
+      expect(detailResponse.status).toBe(404);
+      expect(detailResponse.body.code).toBe(QUIZ_ERROR_CODES.ATTEMPT_NOT_FOUND);
     });
   });
 
@@ -382,22 +357,22 @@ describe('QuizzesController (e2e)', () => {
         .insert(schema.quizzes)
         .values({ title: 'PDF Quiz', description: 'Desc' })
         .returning();
-      const [q] = await db
+      const [question] = await db
         .insert(schema.questions)
         .values({ quizId: quiz.id, content: 'Q', category: 'Math' })
         .returning();
-      const [o] = await db
+      const [option] = await db
         .insert(schema.options)
-        .values({ questionId: q.id, content: 'O', isCorrect: true })
+        .values({ questionId: question.id, content: 'O', isCorrect: true })
         .returning();
 
-      const submitRes = await request(app.getHttpServer())
+      const submitResponse = await request(app.getHttpServer())
         .post(`/quizzes/${quiz.id}/submit`)
         .set('Cookie', authCookie)
         .send({
-          answers: [{ questionId: q.id, optionId: o.id }],
+          answers: [{ questionId: question.id, optionId: option.id }],
         });
-      const attemptId = submitRes.body.result.attemptId;
+      const attemptId = submitResponse.body.result.attemptId;
 
       const response = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}/download`)
@@ -425,22 +400,22 @@ describe('QuizzesController (e2e)', () => {
         .insert(schema.quizzes)
         .values({ title: 'Secret Quiz', description: 'Desc' })
         .returning();
-      const [q] = await db
+      const [question] = await db
         .insert(schema.questions)
         .values({ quizId: quiz.id, content: 'Q', category: 'Math' })
         .returning();
-      const [o] = await db
+      const [option] = await db
         .insert(schema.options)
-        .values({ questionId: q.id, content: 'O', isCorrect: true })
+        .values({ questionId: question.id, content: 'O', isCorrect: true })
         .returning();
 
-      const submitRes = await request(app.getHttpServer())
+      const submitResponse = await request(app.getHttpServer())
         .post(`/quizzes/${quiz.id}/submit`)
         .set('Cookie', authCookie)
         .send({
-          answers: [{ questionId: q.id, optionId: o.id }],
+          answers: [{ questionId: question.id, optionId: option.id }],
         });
-      const attemptId = submitRes.body.result.attemptId;
+      const attemptId = submitResponse.body.result.attemptId;
 
       const response = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}/download`)

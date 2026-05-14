@@ -1,35 +1,21 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { AppModule } from './../src/app.module';
-import { configureApp } from './../src/app';
-import { DRIZZLE } from './../src/common/database/database.module';
 import * as schema from './../src/common/database/schema';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import * as dotenv from 'dotenv';
-import * as path from 'path';
-
-// Load test environment variables
-dotenv.config({ path: path.join(__dirname, '..', 'test.env') });
+import { setupTestApp, cleanupDatabase } from './test-utils';
 
 describe('AuthController (e2e)', () => {
   let app: INestApplication;
   let db: NodePgDatabase<typeof schema>;
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication({ logger: false });
-    await configureApp(app);
-    await app.init();
-
-    db = app.get<NodePgDatabase<typeof schema>>(DRIZZLE);
+    const testApp = await setupTestApp();
+    app = testApp.app;
+    db = testApp.db;
   });
 
   beforeEach(async () => {
-    await db.delete(schema.users);
+    await cleanupDatabase(db);
   });
 
   describe('/auth/register (POST)', () => {
@@ -214,14 +200,12 @@ describe('AuthController (e2e)', () => {
     });
 
     it('should return user profile when logged in (200)', async () => {
-      // 1. Login to get cookie
       const loginResponse = await request(app.getHttpServer())
         .post('/auth/login')
         .send({ email: user.email, password: user.password });
 
       const cookie = loginResponse.get('Set-Cookie');
 
-      // 2. Request profile with cookie
       const response = await request(app.getHttpServer())
         .get('/auth/me')
         .set('Cookie', cookie);
@@ -254,8 +238,6 @@ describe('AuthController (e2e)', () => {
 
       expect(response.status).toBe(200);
       expect(response.get('Set-Cookie')).toBeDefined();
-      // Check if Set-Cookie contains accessToken with expiration/clear flag
-      // Usually it's accessToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT
       const setCookie = response.get('Set-Cookie')[0];
       expect(setCookie).toContain('accessToken=;');
     });
