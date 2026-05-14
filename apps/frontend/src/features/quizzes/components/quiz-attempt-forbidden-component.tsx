@@ -1,19 +1,13 @@
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button-component";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 
 export function QuizAttemptForbidden() {
   const navigate = useNavigate();
 
   return (
     <div className="min-h-[80vh] flex flex-col items-center justify-center p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-lg relative"
-      >
+      <div className="w-full max-w-lg relative">
         {/* Background Decorative Elements */}
         <div className="absolute -top-24 -left-24 w-64 h-64 bg-red-100/50 rounded-full blur-3xl" />
         <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-amber-100/50 rounded-full blur-3xl" />
@@ -44,15 +38,10 @@ export function QuizAttemptForbidden() {
           </div>
         </div>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="mt-8 text-center text-sm font-medium text-slate-400"
-        >
+        <p className="mt-8 text-center text-sm font-medium text-slate-400">
           If you believe this is an error, please contact your instructor.
-        </motion.p>
-      </motion.div>
+        </p>
+      </div>
     </div>
   );
 }
