@@ -5,6 +5,7 @@ import {
   QuizResultView,
   QuizAttemptSkeleton,
   QuizStartModal,
+  QuizAttemptForbidden,
 } from "@/features/quizzes";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button-component";
@@ -40,6 +41,19 @@ export default function QuizAttemptPage() {
   }
 
   if (isError || !data) {
+    const isForbidden = error?.code === "ACCESS_FORBIDDEN";
+
+    if (isForbidden) {
+      return (
+        <div className="min-h-screen bg-slate-50/50 flex flex-col">
+          <Navbar />
+          <div className="flex-1">
+            <QuizAttemptForbidden />
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen bg-slate-50/50 flex flex-col items-center justify-center p-4">
         <div className="flex flex-col items-center justify-center rounded-2xl border border-red-100 bg-white p-10 text-center shadow-xl max-w-md">
@@ -50,9 +64,9 @@ export default function QuizAttemptPage() {
             Failed to Load Quiz Result
           </h3>
           <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-            {error instanceof Error
-              ? error.message
-              : "Failed to sync quiz result details from server. Please check your connection."}
+            {error?.message ||
+                error?.code ||
+                "Failed to sync quiz result details from server. Please check your connection."}
           </p>
           <div className="mt-6 flex gap-3 w-full">
             <Button

@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { sql, eq, inArray, and } from 'drizzle-orm';
@@ -290,15 +291,16 @@ export class QuizzesService {
         id: schema.quizAttempts.id,
         quizId: schema.quizAttempts.quizId,
         userId: schema.quizAttempts.userId,
+        userName: schema.users.name,
         totalScore: schema.quizAttempts.totalScore,
         completedAt: schema.quizAttempts.completedAt,
       })
       .from(schema.quizAttempts)
+      .innerJoin(schema.users, eq(schema.quizAttempts.userId, schema.users.id))
       .where(
         and(
           eq(schema.quizAttempts.id, attemptId),
           eq(schema.quizAttempts.quizId, quizId),
-          eq(schema.quizAttempts.userId, userId),
         ),
       )
       .limit(1);
@@ -310,6 +312,12 @@ export class QuizzesService {
     }
 
     const attempt = attemptResult[0];
+
+    if (attempt.userId !== userId) {
+      throw new ForbiddenException({
+        code: QUIZ_ERROR_CODES.ACCESS_FORBIDDEN,
+      });
+    }
 
     const quizDetail = await this.findOne(quizId);
 
@@ -397,6 +405,7 @@ export class QuizzesService {
         attemptId: attempt.id,
         quizId: attempt.quizId,
         userId: attempt.userId,
+        userName: attempt.userName,
         totalScore: attempt.totalScore,
         completedAt: attempt.completedAt,
         answers,

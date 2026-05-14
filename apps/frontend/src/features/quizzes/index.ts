@@ -9,6 +9,7 @@ export { QuizDetailSkeleton } from "./components/quiz-detail-skeleton-component"
 export { QuizResultView } from "./components/quiz-result/quiz-result-view-component";
 export { QuizStartModal } from "./components/quiz-start-modal-component";
 export { QuizAttemptsError } from "./components/quiz-attempts-error-component";
+export { QuizAttemptForbidden } from "./components/quiz-attempt-forbidden-component";
 export { QuizAttemptsStats } from "./components/quiz-attempts-stats-component";
 export { QuizAttemptItem } from "./components/quiz-attempt-item-component";
 export { QuizAttemptsEmpty } from "./components/quiz-attempts-empty-component";

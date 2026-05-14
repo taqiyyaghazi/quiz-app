@@ -80,6 +80,7 @@ export const quizSubmissionResultSchema = z.object({
   attemptId: z.string(),
   quizId: z.string(),
   userId: z.string(),
+  userName: z.string(),
   totalScore: z.number(),
   completedAt: z.string(),
   answers: z.array(quizAttemptAnswerResultSchema),

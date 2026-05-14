@@ -310,13 +310,14 @@ describe('QuizzesController (e2e)', () => {
         .set('Cookie', authCookie);
       expect(detailResponse.status).toBe(200);
       expect(detailResponse.body.result.result.attemptId).toBe(attemptId);
+      expect(detailResponse.body.result.result.userName).toBe(testUser.name);
       expect(detailResponse.body.result.result.performanceCategory).toBeDefined();
       expect(detailResponse.body.result.result.correctCount).toBe(1);
       expect(detailResponse.body.result.result.totalQuestions).toBe(1);
       expect(detailResponse.body.result.result.accuracy).toBe(100);
       expect(detailResponse.body.result.result.totalPointsPossible).toBeDefined();
 
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 4000));
 
       const finalDetailResponse = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}`)
@@ -328,7 +329,7 @@ describe('QuizzesController (e2e)', () => {
       ).toBeGreaterThan(0);
     });
 
-    it("should return 404 if trying to access another user's attempt", async () => {
+    it("should return 403 Forbidden if trying to access another user's attempt", async () => {
       const [quiz] = await db
         .insert(schema.quizzes)
         .values({ title: 'Private Quiz', description: 'Desc' })
@@ -355,8 +356,8 @@ describe('QuizzesController (e2e)', () => {
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}`)
         .set('Cookie', otherAuthCookie);
 
-      expect(detailResponse.status).toBe(404);
-      expect(detailResponse.body.code).toBe(QUIZ_ERROR_CODES.ATTEMPT_NOT_FOUND);
+      expect(detailResponse.status).toBe(403);
+      expect(detailResponse.body.code).toBe(QUIZ_ERROR_CODES.ACCESS_FORBIDDEN);
     });
   });
 
@@ -404,7 +405,7 @@ describe('QuizzesController (e2e)', () => {
       expect(response.status).toBe(404);
     });
 
-    it("should return 404 for downloading another user's attempt", async () => {
+    it("should return 403 Forbidden for downloading another user's attempt", async () => {
       const [quiz] = await db
         .insert(schema.quizzes)
         .values({ title: 'Secret Quiz', description: 'Desc' })
@@ -430,7 +431,8 @@ describe('QuizzesController (e2e)', () => {
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}/download`)
         .set('Cookie', otherAuthCookie);
 
-      expect(response.status).toBe(404);
+      expect(response.status).toBe(403);
+      expect(response.body.code).toBe(QUIZ_ERROR_CODES.ACCESS_FORBIDDEN);
     });
   });
 

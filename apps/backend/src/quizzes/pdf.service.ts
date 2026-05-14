@@ -115,11 +115,23 @@ export class PdfService {
         },
       );
 
-    pdfDocument.moveDown(0.3);
+    pdfDocument.moveDown(0.4);
+
+    pdfDocument
+      .fillColor(this.STYLES.colors.textLight)
+      .fontSize(11)
+      .font(this.STYLES.fonts.bold)
+      .text(`Name: ${result.userName}`, this.STYLES.layout.margin, pdfDocument.y, {
+        align: 'center',
+        width: this.STYLES.layout.contentWidth,
+      });
+
+    pdfDocument.moveDown(0.5);
 
     pdfDocument
       .fillColor(this.STYLES.colors.textSlate)
       .fontSize(9)
+      .font(this.STYLES.fonts.regular)
       .text(
         `Attempted on ${new Date(result.completedAt).toLocaleString()}`,
         this.STYLES.layout.margin,

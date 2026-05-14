@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getQuizAttemptDetails } from "../api/quizzes-api";
 import { QUERY_KEYS } from "@/config/query-keys";
 import { QuizAttemptDetails } from "../types/quizzes-types";
+import { ApiError } from "@/lib/api-client";
 
 interface UseQuizAttemptArgs {
   quizId: string;
@@ -17,7 +18,7 @@ export function useQuizAttempt({
   attemptId,
   enabled = true,
 }: UseQuizAttemptArgs) {
-  return useQuery<QuizAttemptDetails, Error>({
+  return useQuery<QuizAttemptDetails, ApiError>({
     queryKey: QUERY_KEYS.quizzes.attempt(quizId, attemptId),
     queryFn: () => getQuizAttemptDetails(quizId, attemptId),
     enabled: !!quizId && !!attemptId && enabled,

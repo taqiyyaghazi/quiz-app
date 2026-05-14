@@ -98,6 +98,14 @@ export class QuizSubmissionResultDto {
   userId!: string;
 
   @ApiProperty({
+    example: 'John Doe',
+    description: 'The name of the user who made the attempt',
+  })
+  @IsString()
+  @IsNotEmpty()
+  userName!: string;
+
+  @ApiProperty({
     example: 80,
     description: 'The total score achieved by the user in this attempt',
   })

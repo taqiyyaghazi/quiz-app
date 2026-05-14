@@ -5,6 +5,12 @@ interface ApiClientOptions extends Omit<RequestInit, "body"> {
   responseType?: "json" | "blob";
 }
 
+export interface ApiError {
+  message?: string;
+  code?: string;
+  statusCode?: number;
+}
+
 export async function apiClient<T>(
   endpoint: string,
   options: ApiClientOptions = {},
