@@ -9,7 +9,7 @@
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "dev": "nest start --watch",
-    "start": "node dist/src/main",
+    "start": "node dist/main",
     "lint": "eslint src test --fix",
     "check-types": "tsc --noEmit",
     "test": "jest",

@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { configConstants } from './common/config/constants';
 import { Environment } from './common/config/env.validation';
 
@@ -13,7 +14,8 @@ export async function configureApp(
 ): Promise<INestApplication> {
   const configService = app.get(ConfigService);
   const nodeEnv =
-    configService.get<string>('NODE_ENV') ?? Environment.Development;
+    configService.get<string>(configConstants.nodeEnv.key) ??
+    Environment.Development;
 
   app.use(helmet());
 
@@ -30,7 +32,10 @@ export async function configureApp(
   });
 
   app.useGlobalFilters(new GlobalExceptionFilter());
-  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalInterceptors(
+    new LoggingInterceptor(),
+    new TransformInterceptor(),
+  );
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
   app.use(cookieParser());
 

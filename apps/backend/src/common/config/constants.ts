@@ -13,4 +13,7 @@ export const configConstants = {
   databaseUrl: {
     key: 'DATABASE_URL',
   },
+  nodeEnv: {
+    key: 'NODE_ENV',
+  },
 } as const;
