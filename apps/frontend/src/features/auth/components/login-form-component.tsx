@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button-component";
 import {
   Form,
@@ -25,6 +25,7 @@ import { loginUser } from "../api/auth-api";
 export const LoginForm = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -41,7 +42,8 @@ export const LoginForm = () => {
         title: "Login successful",
         description: "Welcome back!",
       });
-      navigate("/dashboard");
+      const returnTo = searchParams.get("returnTo") || "/dashboard";
+      navigate(returnTo);
     },
     onError: (error: ApiError) => {
       switch (error.code) {

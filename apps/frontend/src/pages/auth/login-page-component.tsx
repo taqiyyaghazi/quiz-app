@@ -1,10 +1,26 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import { Navbar } from "@/components/navbar-component";
 import { LoginForm } from "@/features/auth";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   useDocumentTitle("Login");
+  const [searchParams] = useSearchParams();
+  const { toast } = useToast();
+  const hasShownToast = useRef(false);
+
+  useEffect(() => {
+    if (searchParams.get("expired") === "true" && !hasShownToast.current) {
+      toast({
+        variant: "destructive",
+        title: "Session Expired",
+        description: "Your session has expired. Please log in again to continue.",
+      });
+      hasShownToast.current = true;
+    }
+  }, [searchParams, toast]);
 
   return (
     <div className="min-h-screen flex flex-col">

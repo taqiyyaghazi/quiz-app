@@ -35,6 +35,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           code = String(resObj.code);
         } else if ('message' in resObj && Array.isArray(resObj.message)) {
           code = 'VALIDATION_ERROR';
+        } else if (status === HttpStatus.UNAUTHORIZED) {
+          code = 'UNAUTHORIZED';
         } else {
           code = String(resObj.error || 'BAD_REQUEST');
         }

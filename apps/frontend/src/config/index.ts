@@ -8,6 +8,7 @@ export const CONFIG = {
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,
+  UNAUTHORIZED: 401,
 } as const;
 
 export * from "./query-keys";
