@@ -36,13 +36,13 @@ export async function configureApp(
   });
 
   app.useGlobalFilters(new GlobalExceptionFilter());
-  
+
   const interceptors: NestInterceptor[] = [new TransformInterceptor()];
   if (nodeEnv !== Environment.Test) {
     interceptors.push(new LoggingInterceptor());
   }
   app.useGlobalInterceptors(...interceptors);
-  
+
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
   app.use(cookieParser());
 

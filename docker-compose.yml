@@ -15,3 +15,19 @@ services:
       timeout: 5s
       retries: 5
 
+  db-test:
+    image: postgres:18-alpine
+    container_name: quiz-app-postgres-test
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+      POSTGRES_DB: ${POSTGRES_DB_TEST:-quiz_db_test}
+    ports:
+      - "${POSTGRES_PORT_TEST:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+

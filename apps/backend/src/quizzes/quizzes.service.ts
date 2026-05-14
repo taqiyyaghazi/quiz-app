@@ -179,6 +179,15 @@ export class QuizzesService {
       seenQuestions.add(ans.questionId);
     }
 
+    // Verify all submitted question IDs belong to this quiz
+    for (const ans of dto.answers) {
+      if (!quizQuestionIds.has(ans.questionId)) {
+        throw new BadRequestException({
+          code: QUIZ_ERROR_CODES.INVALID_QUESTION,
+        });
+      }
+    }
+
     // Check if all quiz questions are answered
     const allAnswered = dbQuestions.every((q) =>
       submittedQuestionIds.has(q.id),
@@ -187,15 +196,6 @@ export class QuizzesService {
       throw new BadRequestException({
         code: QUIZ_ERROR_CODES.UNANSWERED_QUESTIONS,
       });
-    }
-
-    // Verify all submitted question IDs belong to this quiz
-    for (const ans of dto.answers) {
-      if (!quizQuestionIds.has(ans.questionId)) {
-        throw new BadRequestException({
-          code: QUIZ_ERROR_CODES.INVALID_QUESTION,
-        });
-      }
     }
 
     // Fetch all options for these questions
