@@ -6,7 +6,7 @@ Welcome to the **QuizApp** monorepo—a modern full-stack web application design
 
 ## 🎯 Product Thinking
 
-### Who will use this product?
+### Who will use this product
 - **Learners & Students**: Individuals looking to validate their knowledge in specific subjects through interactive assessments.
 - **Recruiters & Organizations**: Professionals who need a reliable platform to assess candidates' technical or soft skills during a hiring process.
 - **Self-Assessors**: Anyone who wants to track their learning progress over time with structured history and data-driven insights.
@@ -21,7 +21,7 @@ Welcome to the **QuizApp** monorepo—a modern full-stack web application design
 
 ## 🛠️ Technical Documentation
 
-### Why you chose the stack you chose?
+### Why chose the stack
 - **NestJS (Backend)**: Chosen for its modular architecture and strong TypeScript support, making the backend highly maintainable and scalable.
 - **React + Vite (Frontend)**: Provides a lightning-fast development experience and a highly responsive user interface.
 - **Drizzle ORM**: Offers maximum type safety and performance with a "thin" layer over SQL, avoiding the overhead of heavier ORMs while maintaining developer productivity.
@@ -29,12 +29,29 @@ Welcome to the **QuizApp** monorepo—a modern full-stack web application design
 - **TanStack React Query**: Simplifies complex state management, caching, and data synchronization between the frontend and backend.
 - **Turborepo + pnpm**: Orchestrates the monorepo efficiently, providing parallel task execution and intelligent caching for fast builds.
 
+### Architecture
+
+The QuizApp is built as a highly modular monorepo, ensuring clear separation of concerns and consistent development standards across all sub-projects.
+
+#### Monorepo Structure
+- **`apps/backend`**: The core API server built with NestJS, responsible for authentication, quiz logic, scoring, and report generation.
+- **`apps/frontend`**: A responsive SPA built with React and Vite, utilizing a Feature-Driven architecture to keep domain logic isolated.
+- **`packages/*`**: Shared configurations for ESLint and TypeScript to enforce unified code quality standards.
+
+#### Key Architecture Patterns
+- **Feature-Driven Frontend**: Domain logic (Auth, Quizzes, Analytics) is grouped into self-contained features, preventing "spaghetti" dependencies.
+- **Strongly Typed DTOs**: Automated validation and transformation of API payloads using `class-validator` and Swagger.
+- **Declarative Data Layer**: Using Drizzle ORM to define schemas in TypeScript, serving as a single source of truth for both the database and the application types.
+- **Secure Auth Flow**: Implementing HTTP-only cookies for JWT storage to mitigate XSS attacks.
+
+---
+
 ### How to run it locally?
 
 #### Prerequisites
 - [Node.js](https://nodejs.org/) (v18+)
 - [pnpm](https://pnpm.io/) (v9+)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [Docker](https://www.docker.com/) (Desktop or Engine - you can also use Docker without Desktop via WSL2 or other alternatives)
 
 #### Step 1: Install Dependencies
 ```bash
