@@ -34,6 +34,9 @@ class EnvironmentVariables {
   @IsString()
   @IsOptional()
   JWT_EXPIRES_IN: string = '1h';
+
+  @IsString()
+  GEMINI_API_KEY!: string;
 }
 
 export function validate(config: Record<string, unknown>) {

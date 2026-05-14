@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema';
+import { configConstants } from '../config/constants';
 
 export const DRIZZLE = 'DRIZZLE';
 export const PG_POOL = 'PG_POOL';
@@ -20,7 +21,7 @@ export const PG_POOL = 'PG_POOL';
       provide: PG_POOL,
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
-        const connectionString = configService.get<string>('DATABASE_URL');
+        const connectionString = configService.get<string>(configConstants.databaseUrl.key);
         return new Pool({
           connectionString,
         });

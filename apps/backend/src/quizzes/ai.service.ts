@@ -6,6 +6,7 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DRIZZLE } from '../common/database/database.module';
 import * as schema from '../common/database/schema';
 import { QuizzesService } from './quizzes.service';
+import { configConstants } from '../common/config/constants';
 
 interface AiInsightResponse {
   type: string;
@@ -24,7 +25,7 @@ export class AiService {
     @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
     private readonly quizzesService: QuizzesService,
   ) {
-    const apiKey = this.configService.get<string>('GEMINI_API_KEY');
+    const apiKey = this.configService.get<string>(configConstants.geminiApiKey.key);
     this.genAI = new GoogleGenerativeAI(apiKey || '');
   }
 

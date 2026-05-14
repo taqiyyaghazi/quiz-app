@@ -7,4 +7,10 @@ export const configConstants = {
     key: 'PORT',
     default: 3000,
   },
+  geminiApiKey: {
+    key: 'GEMINI_API_KEY',
+  },
+  databaseUrl: {
+    key: 'DATABASE_URL',
+  },
 } as const;
