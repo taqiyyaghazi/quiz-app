@@ -61,6 +61,38 @@ pnpm dev
 - **Frontend**: `http://localhost:5173`
 - **Backend**: `http://localhost:3000`
 
+#### Step 4: Run in Production Mode (Local)
+To simulate a production environment locally:
+```bash
+# Build all packages
+pnpm build
+
+# Start the built applications
+pnpm start
+```
+
+---
+
+### 🧪 Running Tests
+
+#### Unit Tests (Backend)
+Run standard unit tests for backend logic:
+```bash
+pnpm --filter backend test
+```
+
+#### End-to-End (E2E) Tests
+E2E tests require a separate testing database to prevent data pollution:
+```bash
+# 1. Start the test database container
+docker compose up -d db-test
+
+# 2. Run the E2E test suite
+pnpm test:e2e
+```
+
+---
+
 ### Any known limitations, shortcuts taken or tradeoff made?
 - **Seed-Driven Content**: Quiz creation is currently handled via database seeds rather than a dedicated admin UI to prioritize the end-user quiz-taking experience.
 - **Synchronous PDF Generation**: PDF reports are generated on-demand. While efficient for current loads, a high-traffic production environment might require moving this to a background job queue.
