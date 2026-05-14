@@ -13,7 +13,7 @@ import { QuizDetailDto } from './dto/quiz-detail.dto';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import { QuizSubmitResponseDto } from './dto/quiz-submit-response.dto';
 import { QuizAttemptDetailsDto } from './dto/quiz-attempt-details.dto';
-import { QuizAttemptItemDto } from './dto/quiz-attempt-item.dto';
+import { QuizAttemptsResponseDto } from './dto/quiz-attempts-response.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PERFORMANCE_TIERS, QUIZ_ERROR_CODES } from './quizzes.constants';
 import { PdfService } from './pdf.service';
@@ -407,6 +407,16 @@ export class QuizzesService {
           correctAnswersCount,
           totalQuestionsCount,
         ),
+        correctCount: correctAnswersCount,
+        totalQuestions: totalQuestionsCount,
+        accuracy:
+          totalQuestionsCount > 0
+            ? Math.round((correctAnswersCount / totalQuestionsCount) * 100)
+            : 0,
+        totalPointsPossible: quizDetail.questions.reduce(
+          (sum, q) => sum + q.pointValue,
+          0,
+        ),
         categoryPerformance,
         aiInsights: aiInsights.length > 0 ? aiInsights : undefined,
       },
@@ -417,7 +427,7 @@ export class QuizzesService {
   async getAttempts(
     quizId: string,
     userId: string,
-  ): Promise<QuizAttemptItemDto[]> {
+  ): Promise<QuizAttemptsResponseDto> {
     const quizzes = await this.db
       .select({ id: schema.quizzes.id })
       .from(schema.quizzes)
@@ -454,13 +464,42 @@ export class QuizzesService {
       .groupBy(schema.quizAttempts.id)
       .orderBy(sql`${schema.quizAttempts.completedAt} desc`);
 
-    return rows.map((row) => ({
+    const quiz = await this.findOne(quizId);
+    const totalPointsPossible = quiz.questions.reduce(
+      (sum, q) => sum + q.pointValue,
+      0,
+    );
+
+    const attempts = rows.map((row) => ({
       ...row,
+      accuracy:
+        row.totalQuestionsCount > 0
+          ? Math.round((row.correctAnswersCount / row.totalQuestionsCount) * 100)
+          : 0,
+      totalPointsPossible,
       performanceCategory: this.getPerformanceCategory(
         row.correctAnswersCount,
         row.totalQuestionsCount,
       ),
     }));
+
+    const totalAttempts = attempts.length;
+    const highestScore =
+      totalAttempts > 0 ? Math.max(...attempts.map((a) => a.totalScore)) : 0;
+    const averageAccuracy =
+      totalAttempts > 0
+        ? Math.round(
+            attempts.reduce((sum, a) => sum + a.accuracy, 0) / totalAttempts,
+          )
+        : 0;
+
+    return {
+      attempts,
+      totalAttempts,
+      highestScore,
+      averageAccuracy,
+      totalPointsPossible,
+    };
   }
 
   async generateAttemptPdf(

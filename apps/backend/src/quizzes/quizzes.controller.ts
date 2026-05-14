@@ -1,34 +1,34 @@
 import {
+  Body,
   Controller,
   Get,
-  Param,
-  Post,
-  Body,
   HttpCode,
   HttpStatus,
+  Param,
+  Post,
   Req,
-  UseGuards,
   Res,
+  UseGuards,
 } from '@nestjs/common';
-import { Response } from 'express';
 import {
-  ApiTags,
-  ApiOperation,
-  ApiOkResponse,
-  ApiCreatedResponse,
   ApiBadRequestResponse,
-  ApiUnauthorizedResponse,
+  ApiCreatedResponse,
   ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { QuizzesService } from './quizzes.service';
-import { QuizDto } from './dto/quiz.dto';
-import { QuizDetailDto } from './dto/quiz-detail.dto';
-import { SubmitQuizDto } from './dto/submit-quiz.dto';
-import { QuizSubmitResponseDto } from './dto/quiz-submit-response.dto';
-import { QuizAttemptDetailsDto } from './dto/quiz-attempt-details.dto';
-import { QuizAttemptItemDto } from './dto/quiz-attempt-item.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { Response } from 'express';
 import { AuthenticatedRequest } from '../auth/auth.controller';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { QuizAttemptDetailsDto } from './dto/quiz-attempt-details.dto';
+import { QuizAttemptsResponseDto } from './dto/quiz-attempts-response.dto';
+import { QuizDetailDto } from './dto/quiz-detail.dto';
+import { QuizSubmitResponseDto } from './dto/quiz-submit-response.dto';
+import { QuizDto } from './dto/quiz.dto';
+import { SubmitQuizDto } from './dto/submit-quiz.dto';
+import { QuizzesService } from './quizzes.service';
 
 @ApiTags('Quizzes')
 @Controller('quizzes')
@@ -103,7 +103,7 @@ export class QuizzesController {
   })
   @ApiOkResponse({
     description: 'Successfully retrieved user attempts for the quiz.',
-    type: [QuizAttemptItemDto],
+    type: QuizAttemptsResponseDto,
   })
   @ApiUnauthorizedResponse({
     description: 'Unauthorized. Access token is missing, expired, or invalid.',
@@ -114,7 +114,7 @@ export class QuizzesController {
   async findAttempts(
     @Param('id') id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<QuizAttemptItemDto[]> {
+  ): Promise<QuizAttemptsResponseDto> {
     return this.quizzesService.getAttempts(id, req.user.sub);
   }
 

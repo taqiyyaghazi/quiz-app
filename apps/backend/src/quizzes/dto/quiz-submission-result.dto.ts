@@ -133,6 +133,38 @@ export class QuizSubmissionResultDto {
   performanceCategory!: string;
 
   @ApiProperty({
+    example: 8,
+    description: 'Number of correctly answered questions',
+  })
+  @IsInt()
+  @IsNotEmpty()
+  correctCount!: number;
+
+  @ApiProperty({
+    example: 10,
+    description: 'Total number of questions in the quiz',
+  })
+  @IsInt()
+  @IsNotEmpty()
+  totalQuestions!: number;
+
+  @ApiProperty({
+    example: 80,
+    description: 'Accuracy percentage (0-100)',
+  })
+  @IsInt()
+  @IsNotEmpty()
+  accuracy!: number;
+
+  @ApiProperty({
+    example: 100,
+    description: 'Total points possible for this quiz',
+  })
+  @IsInt()
+  @IsNotEmpty()
+  totalPointsPossible!: number;
+
+  @ApiProperty({
     type: [CategoryPerformanceDto],
     description: 'Performance breakdown across different categories',
     required: false,

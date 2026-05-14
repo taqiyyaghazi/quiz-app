@@ -20,15 +20,6 @@ export function QuizResultView({
 }: QuizResultViewProps) {
   const { mutate: downloadReport, isPending: isDownloading } = useQuizReport();
 
-  const totalQuestions = quizDetail.questions.length;
-  const correctCount = result.answers.filter((a) => a.isCorrect).length;
-  const accuracy = Math.round((correctCount / totalQuestions) * 100);
-
-  const totalPointsPossible = quizDetail.questions.reduce(
-    (acc, q) => acc + q.pointValue,
-    0,
-  );
-
   const handleDownloadPdf = () => {
     downloadReport({
       quizId: quizDetail.id,
@@ -47,10 +38,10 @@ export function QuizResultView({
 
       <QuizResultStats
         totalScore={result.totalScore}
-        totalPointsPossible={totalPointsPossible}
-        correctCount={correctCount}
-        totalQuestions={totalQuestions}
-        accuracy={accuracy}
+        totalPointsPossible={result.totalPointsPossible}
+        correctCount={result.correctCount}
+        totalQuestions={result.totalQuestions}
+        accuracy={result.accuracy}
       />
 
       <QuizResultInsights insights={result.aiInsights} />

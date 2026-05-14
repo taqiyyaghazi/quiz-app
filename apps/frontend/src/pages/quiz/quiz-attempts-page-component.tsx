@@ -92,44 +92,20 @@ export default function QuizAttemptsPage() {
     );
   }
 
-  // Calculate stats
-  const totalAttemptsCount = attempts?.length ?? 0;
-  const totalPointsPossible = quizDetail.questions.reduce(
-    (acc, q) => acc + q.pointValue,
-    0,
-  );
+  // Use stats provided by the backend
+  const {
+    attempts: attemptsList = [],
+    totalAttempts = 0,
+    highestScore = 0,
+    averageAccuracy = 0,
+  } = attempts || {};
 
-  const highestScore =
-    attempts && attempts.length > 0
-      ? Math.max(...attempts.map((a) => a.totalScore))
-      : 0;
-
-  const averageAccuracy =
-    attempts && attempts.length > 0
-      ? Math.round(
-          attempts.reduce(
-            (sum, a) =>
-              sum +
-              (a.totalQuestionsCount > 0
-                ? (a.correctAnswersCount / a.totalQuestionsCount) * 100
-                : 0),
-            0,
-          ) / attempts.length,
-        )
-      : 0;
-
-  // Sort attempts from newest to oldest for display
-  const sortedAttempts = attempts
-    ? [...attempts].sort(
-        (a, b) =>
-          new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
-      )
-    : [];
+  const hasAttempts = totalAttempts > 0;
+  const totalPointsPossible = attemptsList[0]?.totalPointsPossible ?? 0;
 
   return (
     <div className="min-h-screen bg-slate-50/50 flex flex-col">
       <Navbar />
-      {/* Header Section */}
       <main className="flex-1 container mx-auto px-4 py-8 max-w-5xl">
         <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
@@ -175,7 +151,7 @@ export default function QuizAttemptsPage() {
                 Total Attempts
               </p>
               <h3 className="text-3xl font-black text-slate-900 mt-1 leading-none">
-                {totalAttemptsCount}
+                {totalAttempts}
               </h3>
               <p className="text-xs text-slate-500 mt-1.5 font-medium">
                 Completed quiz sessions
@@ -230,14 +206,14 @@ export default function QuizAttemptsPage() {
             All Your Attempt Sessions
           </h2>
 
-          {sortedAttempts.length === 0 ? (
+          {!hasAttempts ? (
             <div className="bg-white rounded-3xl border border-slate-100 p-12 text-center shadow-xl shadow-slate-100/30 max-w-lg mx-auto mt-6">
               <div className="mx-auto h-16 w-16 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 mb-4 border border-slate-100">
                 <Inbox className="h-8 w-8" />
               </div>
-              <h3 className="text-lg font-bold text-slate-800">
+              <div className="text-2xl font-bold text-slate-900">
                 No History Yet
-              </h3>
+              </div>
               <p className="text-sm text-slate-400 mt-2 leading-relaxed max-w-sm mx-auto">
                 You haven&apos;t taken this quiz yet. Start your first attempt
                 now to test your knowledge!
@@ -251,24 +227,13 @@ export default function QuizAttemptsPage() {
               </Button>
             </div>
           ) : (
-            <div className="space-y-4">
-              {sortedAttempts.map((attempt, index) => {
-                // Since attempts are sorted newest to oldest, the original attempt order number (oldest is #1)
-                // is attempts.length - index
-                const attemptNumber = totalAttemptsCount - index;
-
-                const accuracyVal =
-                  attempt.totalQuestionsCount > 0
-                    ? Math.round(
-                        (attempt.correctAnswersCount /
-                          attempt.totalQuestionsCount) *
-                          100,
-                      )
-                    : 0;
+            <div className="divide-y divide-slate-100">
+              {attemptsList.map((attempt, index) => {
+                const attemptNumber = totalAttempts - index;
 
                 // Color schemes based on score performance
-                const isExcellent = accuracyVal >= 80;
-                const isPass = accuracyVal >= 50;
+                const isExcellent = attempt.accuracy >= 80;
+                const isPass = attempt.accuracy >= 50;
 
                 return (
                   <div
@@ -356,7 +321,7 @@ export default function QuizAttemptsPage() {
                                 : "bg-red-50 text-red-700 border-red-100"
                           }`}
                         >
-                          {accuracyVal}%
+                          {attempt.accuracy}%
                         </span>
                       </div>
                     </div>

@@ -298,17 +298,24 @@ describe('QuizzesController (e2e)', () => {
         .set('Cookie', authCookie);
 
       expect(listResponse.status).toBe(200);
-      expect(listResponse.body.result).toHaveLength(1);
-      expect(listResponse.body.result[0].id).toBe(attemptId);
+      expect(listResponse.body.result.attempts).toHaveLength(1);
+      expect(listResponse.body.result.attempts[0].id).toBe(attemptId);
+      expect(listResponse.body.result.attempts[0].accuracy).toBe(100);
+      expect(listResponse.body.result.attempts[0].totalPointsPossible).toBeDefined();
+      expect(listResponse.body.result.totalAttempts).toBe(1);
+      expect(listResponse.body.result.highestScore).toBeDefined();
+      expect(listResponse.body.result.averageAccuracy).toBe(100);
 
       const detailResponse = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}`)
         .set('Cookie', authCookie);
       expect(detailResponse.status).toBe(200);
       expect(detailResponse.body.result.result.attemptId).toBe(attemptId);
-      expect(
-        detailResponse.body.result.result.performanceCategory,
-      ).toBeDefined();
+      expect(detailResponse.body.result.result.performanceCategory).toBeDefined();
+      expect(detailResponse.body.result.result.correctCount).toBe(1);
+      expect(detailResponse.body.result.result.totalQuestions).toBe(1);
+      expect(detailResponse.body.result.result.accuracy).toBe(100);
+      expect(detailResponse.body.result.result.totalPointsPossible).toBeDefined();
 
       await new Promise((resolve) => setTimeout(resolve, 2000));
 

@@ -59,6 +59,22 @@ export class QuizAttemptItemDto {
   totalQuestionsCount!: number;
 
   @ApiProperty({
+    example: 80,
+    description: 'Accuracy percentage (0-100)',
+  })
+  @IsInt()
+  @IsNotEmpty()
+  accuracy!: number;
+
+  @ApiProperty({
+    example: 100,
+    description: 'Total points possible for this quiz',
+  })
+  @IsInt()
+  @IsNotEmpty()
+  totalPointsPossible!: number;
+
+  @ApiProperty({
     example: 'Intermediate',
     description:
       'Simple performance category derived from accuracy: Beginner (< 50%), Intermediate (50–79%), Advanced (≥ 80%)',

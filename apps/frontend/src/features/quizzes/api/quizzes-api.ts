@@ -5,7 +5,7 @@ import {
   SubmitQuizPayload,
   QuizSubmitResponse,
   QuizAttemptDetails,
-  QuizAttemptItem,
+  QuizAttemptsResponse,
 } from "../types/quizzes-types";
 
 export const getQuizzes = async (): Promise<Quiz[]> => {
@@ -44,8 +44,8 @@ export const getQuizAttemptDetails = async (
 
 export const getQuizAttempts = async (
   quizId: string,
-): Promise<QuizAttemptItem[]> => {
-  return apiClient<QuizAttemptItem[]>(`/quizzes/${quizId}/attempts`, {
+): Promise<QuizAttemptsResponse> => {
+  return apiClient<QuizAttemptsResponse>(`/quizzes/${quizId}/attempts`, {
     method: "GET",
   });
 };

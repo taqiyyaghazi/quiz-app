@@ -85,6 +85,10 @@ export const quizSubmissionResultSchema = z.object({
   completedAt: z.string(),
   answers: z.array(quizAttemptAnswerResultSchema),
   performanceCategory: z.string(),
+  correctCount: z.number(),
+  totalQuestions: z.number(),
+  accuracy: z.number(),
+  totalPointsPossible: z.number(),
   categoryPerformance: z.array(categoryPerformanceSchema).optional(),
   aiInsights: z.array(aiInsightSchema).optional(),
 });
@@ -112,7 +116,19 @@ export const quizAttemptItemSchema = z.object({
   completedAt: z.string(),
   correctAnswersCount: z.number(),
   totalQuestionsCount: z.number(),
+  accuracy: z.number(),
+  totalPointsPossible: z.number(),
   performanceCategory: z.string(),
 });
 
 export type QuizAttemptItem = z.infer<typeof quizAttemptItemSchema>;
+
+export const quizAttemptsResponseSchema = z.object({
+  attempts: z.array(quizAttemptItemSchema),
+  totalAttempts: z.number(),
+  highestScore: z.number(),
+  averageAccuracy: z.number(),
+  totalPointsPossible: z.number(),
+});
+
+export type QuizAttemptsResponse = z.infer<typeof quizAttemptsResponseSchema>;
