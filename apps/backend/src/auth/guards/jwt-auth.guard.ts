@@ -7,7 +7,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
-import { jwtConstants, authConstants } from '../constants';
+import { jwtConstants, authConstants } from '../auth.constants';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

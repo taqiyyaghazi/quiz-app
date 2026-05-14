@@ -1,0 +1,33 @@
+export const QUIZ_ERROR_CODES = {
+  QUIZ_NOT_FOUND: 'QUIZ_NOT_FOUND',
+  QUIZ_HAS_NO_QUESTIONS: 'QUIZ_HAS_NO_QUESTIONS',
+  DUPLICATE_ANSWERS: 'DUPLICATE_ANSWERS',
+  UNANSWERED_QUESTIONS: 'UNANSWERED_QUESTIONS',
+  INVALID_QUESTION: 'INVALID_QUESTION',
+  INVALID_OPTION: 'INVALID_OPTION',
+  OPTION_QUESTION_MISMATCH: 'OPTION_QUESTION_MISMATCH',
+  ATTEMPT_NOT_FOUND: 'ATTEMPT_NOT_FOUND',
+} as const;
+
+export const PERFORMANCE_TIERS = {
+  BEGINNER: 'Beginner',
+  INTERMEDIATE: 'Intermediate',
+  ADVANCED: 'Advanced',
+} as const;
+
+export const INSIGHT_TYPES = {
+  STRONGEST: 'strongest',
+  SOLID: 'solid',
+  FOCUS: 'focus',
+  PERFORMANCE: 'performance',
+} as const;
+
+export const INSIGHT_ICONS = {
+  TROPHY: 'Trophy',
+  LIGHTBULB: 'Lightbulb',
+  TARGET: 'Target',
+  TRENDING_UP: 'TrendingUp',
+  ZAP: 'Zap',
+  AWARD: 'Award',
+  STAR: 'Star',
+} as const;

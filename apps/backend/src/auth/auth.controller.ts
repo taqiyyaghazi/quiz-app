@@ -23,7 +23,7 @@ import { LoginDto } from './dto/login.dto';
 import { UserProfileDto } from './dto/user-profile.dto';
 import { Response, Request } from 'express';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { authConstants } from './constants';
+import { authConstants } from './auth.constants';
 
 export interface AuthenticatedRequest extends Request {
   user: {

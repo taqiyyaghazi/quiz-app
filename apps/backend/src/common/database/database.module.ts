@@ -21,7 +21,9 @@ export const PG_POOL = 'PG_POOL';
       provide: PG_POOL,
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
-        const connectionString = configService.get<string>(configConstants.databaseUrl.key);
+        const connectionString = configService.get<string>(
+          configConstants.databaseUrl.key,
+        );
         return new Pool({
           connectionString,
         });

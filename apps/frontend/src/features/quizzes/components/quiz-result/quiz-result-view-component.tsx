@@ -39,13 +39,13 @@ export function QuizResultView({
 
   return (
     <main className="container mx-auto px-4 py-8 max-w-4xl animate-in fade-in duration-700">
-      <QuizResultHeader 
-        title={quizDetail.title} 
-        onDownload={handleDownloadPdf} 
-        isDownloading={isDownloading} 
+      <QuizResultHeader
+        title={quizDetail.title}
+        onDownload={handleDownloadPdf}
+        isDownloading={isDownloading}
       />
 
-      <QuizResultStats 
+      <QuizResultStats
         totalScore={result.totalScore}
         totalPointsPossible={totalPointsPossible}
         correctCount={correctCount}
@@ -54,15 +54,15 @@ export function QuizResultView({
       />
 
       <QuizResultInsights insights={result.aiInsights} />
-      
+
       <QuizResultChart categoryPerformance={result.categoryPerformance || []} />
 
-      <QuizResultReview 
-        questions={quizDetail.questions} 
-        answers={result.answers} 
+      <QuizResultReview
+        questions={quizDetail.questions}
+        answers={result.answers}
       />
 
-      <QuizResultActions 
+      <QuizResultActions
         quizId={quizDetail.id}
         onBackToDashboard={onBackToDashboard}
         onDownload={handleDownloadPdf}

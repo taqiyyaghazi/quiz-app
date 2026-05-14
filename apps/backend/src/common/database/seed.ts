@@ -9,7 +9,8 @@ dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 const seedData = [
   {
     title: 'Web Frontend Fundamentals',
-    description: 'Master the core building blocks of the web: HTML5, CSS3, and Accessibility.',
+    description:
+      'Master the core building blocks of the web: HTML5, CSS3, and Accessibility.',
     duration: 15,
     questions: [
       {
@@ -35,7 +36,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which attribute is used to provide alternative text for an image?',
+        content:
+          'Which attribute is used to provide alternative text for an image?',
         category: 'Accessibility',
         pointValue: 10,
         options: [
@@ -50,10 +52,19 @@ const seedData = [
         category: 'HTML',
         pointValue: 5,
         options: [
-          { content: '<a href="http://example.com">Example</a>', isCorrect: true },
+          {
+            content: '<a href="http://example.com">Example</a>',
+            isCorrect: true,
+          },
           { content: '<a>http://example.com</a>', isCorrect: false },
-          { content: '<link src="http://example.com">Example</link>', isCorrect: false },
-          { content: '<a url="http://example.com">Example</a>', isCorrect: false },
+          {
+            content: '<link src="http://example.com">Example</link>',
+            isCorrect: false,
+          },
+          {
+            content: '<a url="http://example.com">Example</a>',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -68,7 +79,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which CSS property is used to change the text color of an element?',
+        content:
+          'Which CSS property is used to change the text color of an element?',
         category: 'CSS',
         pointValue: 5,
         options: [
@@ -96,7 +108,10 @@ const seedData = [
         options: [
           { content: 'Web Content Accessibility Guidelines', isCorrect: true },
           { content: 'World Content Access Group', isCorrect: false },
-          { content: 'Web Compatibility and Accessibility Guide', isCorrect: false },
+          {
+            content: 'Web Compatibility and Accessibility Guide',
+            isCorrect: false,
+          },
           { content: 'Window Control and Access Grid', isCorrect: false },
         ],
       },
@@ -117,13 +132,20 @@ const seedData = [
         pointValue: 20,
         options: [
           { content: 'Accessible Rich Internet Applications', isCorrect: true },
-          { content: 'Advanced Responsive Interface Architecture', isCorrect: false },
-          { content: 'Automatic Runtime Interface Adjustment', isCorrect: false },
+          {
+            content: 'Advanced Responsive Interface Architecture',
+            isCorrect: false,
+          },
+          {
+            content: 'Automatic Runtime Interface Adjustment',
+            isCorrect: false,
+          },
           { content: 'Applied Real-time Information Access', isCorrect: false },
         ],
       },
       {
-        content: 'Which HTML5 element is used to specify a footer for a document or section?',
+        content:
+          'Which HTML5 element is used to specify a footer for a document or section?',
         category: 'HTML',
         pointValue: 5,
         options: [
@@ -134,7 +156,8 @@ const seedData = [
         ],
       },
       {
-        content: 'In CSS, what is the default value of the "position" property?',
+        content:
+          'In CSS, what is the default value of the "position" property?',
         category: 'CSS',
         pointValue: 10,
         options: [
@@ -148,11 +171,13 @@ const seedData = [
   },
   {
     title: 'Advanced JavaScript',
-    description: 'Test your knowledge on modern ES6+, closures, event loop, and asynchronous patterns.',
+    description:
+      'Test your knowledge on modern ES6+, closures, event loop, and asynchronous patterns.',
     duration: 20,
     questions: [
       {
-        content: 'Which of the following is NOT a way to declare a variable in JavaScript?',
+        content:
+          'Which of the following is NOT a way to declare a variable in JavaScript?',
         category: 'Fundamentals',
         pointValue: 5,
         options: [
@@ -189,14 +214,18 @@ const seedData = [
         category: 'Fundamentals',
         pointValue: 20,
         options: [
-          { content: 'A function bundled together with its lexical environment', isCorrect: true },
+          {
+            content: 'A function bundled together with its lexical environment',
+            isCorrect: true,
+          },
           { content: 'A way to close a database connection', isCorrect: false },
           { content: 'A method to end a loop early', isCorrect: false },
           { content: 'A private class constructor', isCorrect: false },
         ],
       },
       {
-        content: 'Which keyword is used to wait for a Promise to settle inside an async function?',
+        content:
+          'Which keyword is used to wait for a Promise to settle inside an async function?',
         category: 'Async/Await',
         pointValue: 5,
         options: [
@@ -229,7 +258,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which method creates a new array with the results of calling a function on every element?',
+        content:
+          'Which method creates a new array with the results of calling a function on every element?',
         category: 'ES6+',
         pointValue: 10,
         options: [
@@ -244,14 +274,18 @@ const seedData = [
         category: 'Fundamentals',
         pointValue: 15,
         options: [
-          { content: 'Throws more errors and prevents silent failures', isCorrect: true },
+          {
+            content: 'Throws more errors and prevents silent failures',
+            isCorrect: true,
+          },
           { content: 'Makes code run faster on the server', isCorrect: false },
           { content: 'Disables all asynchronous operations', isCorrect: false },
           { content: 'Encrypts the source code', isCorrect: false },
         ],
       },
       {
-        content: 'Which object property is used to access an object\'s prototype?',
+        content:
+          "Which object property is used to access an object's prototype?",
         category: 'Prototypes',
         pointValue: 15,
         options: [
@@ -266,14 +300,21 @@ const seedData = [
         category: 'Prototypes',
         pointValue: 20,
         options: [
-          { content: 'Prevents any modification to an object', isCorrect: true },
+          {
+            content: 'Prevents any modification to an object',
+            isCorrect: true,
+          },
           { content: 'Compresses the object size', isCorrect: false },
           { content: 'Locks the object in memory only', isCorrect: false },
-          { content: 'Makes the object read-only for certain users', isCorrect: false },
+          {
+            content: 'Makes the object read-only for certain users',
+            isCorrect: false,
+          },
         ],
       },
       {
-        content: 'What is the primary use of the "Spread Operator" (...) with arrays?',
+        content:
+          'What is the primary use of the "Spread Operator" (...) with arrays?',
         category: 'ES6+',
         pointValue: 10,
         options: [
@@ -287,7 +328,8 @@ const seedData = [
   },
   {
     title: 'TypeScript for Professionals',
-    description: 'Challenge your understanding of strict typing, interfaces, generics, and utility types.',
+    description:
+      'Challenge your understanding of strict typing, interfaces, generics, and utility types.',
     duration: 15,
     questions: [
       {
@@ -302,7 +344,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which utility type creates a type with all properties of T set to optional?',
+        content:
+          'Which utility type creates a type with all properties of T set to optional?',
         category: 'Type System',
         pointValue: 15,
         options: [
@@ -317,10 +360,20 @@ const seedData = [
         category: 'Advanced Types',
         pointValue: 20,
         options: [
-          { content: 'A union type with a common literal property used as a guard', isCorrect: true },
-          { content: 'A way to discriminate against certain data types', isCorrect: false },
+          {
+            content:
+              'A union type with a common literal property used as a guard',
+            isCorrect: true,
+          },
+          {
+            content: 'A way to discriminate against certain data types',
+            isCorrect: false,
+          },
           { content: 'An array of strings and numbers', isCorrect: false },
-          { content: 'A type that can only be used in classes', isCorrect: false },
+          {
+            content: 'A type that can only be used in classes',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -329,7 +382,10 @@ const seedData = [
         pointValue: 15,
         options: [
           { content: 'function identity<T>(arg: T): T', isCorrect: true },
-          { content: 'function identity(arg: generic): generic', isCorrect: false },
+          {
+            content: 'function identity(arg: generic): generic',
+            isCorrect: false,
+          },
           { content: 'function identity(arg: any): any', isCorrect: false },
           { content: 'function identity<generic>(): void', isCorrect: false },
         ],
@@ -339,10 +395,16 @@ const seedData = [
         category: 'Type System',
         pointValue: 20,
         options: [
-          { content: 'It is type-safe "any" - requires a type check before use', isCorrect: true },
+          {
+            content: 'It is type-safe "any" - requires a type check before use',
+            isCorrect: true,
+          },
           { content: 'It is exactly the same as "any"', isCorrect: false },
           { content: 'It only allows null and undefined', isCorrect: false },
-          { content: 'It represents a value that is never returned', isCorrect: false },
+          {
+            content: 'It represents a value that is never returned',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -372,8 +434,15 @@ const seedData = [
         category: 'Type System',
         pointValue: 10,
         options: [
-          { content: 'Preventing modification of a property after initialization', isCorrect: true },
-          { content: 'Making a variable accessible only in the browser', isCorrect: false },
+          {
+            content:
+              'Preventing modification of a property after initialization',
+            isCorrect: true,
+          },
+          {
+            content: 'Making a variable accessible only in the browser',
+            isCorrect: false,
+          },
           { content: 'Hiding a property from the console', isCorrect: false },
           { content: 'Speeding up property access', isCorrect: false },
         ],
@@ -394,14 +463,18 @@ const seedData = [
         category: 'Type System',
         pointValue: 10,
         options: [
-          { content: 'An array with fixed number of elements of specific types', isCorrect: true },
+          {
+            content: 'An array with fixed number of elements of specific types',
+            isCorrect: true,
+          },
           { content: 'A special type of string', isCorrect: false },
           { content: 'A function that returns two values', isCorrect: false },
           { content: 'A type of database record', isCorrect: false },
         ],
       },
       {
-        content: 'How do you tell the compiler that a variable is definitely not null (assertion)?',
+        content:
+          'How do you tell the compiler that a variable is definitely not null (assertion)?',
         category: 'Configuration',
         pointValue: 15,
         options: [
@@ -416,7 +489,10 @@ const seedData = [
         category: 'Configuration',
         pointValue: 10,
         options: [
-          { content: 'To specify compiler options and project settings', isCorrect: true },
+          {
+            content: 'To specify compiler options and project settings',
+            isCorrect: true,
+          },
           { content: 'To store user credentials', isCorrect: false },
           { content: 'To define database schemas', isCorrect: false },
           { content: 'To manage npm dependencies', isCorrect: false },
@@ -426,11 +502,13 @@ const seedData = [
   },
   {
     title: 'React.js Power',
-    description: 'Test your React expertise: Hooks, Context API, state management, and reconciliation.',
+    description:
+      'Test your React expertise: Hooks, Context API, state management, and reconciliation.',
     duration: 18,
     questions: [
       {
-        content: 'Which hook is used to manage side effects in functional components?',
+        content:
+          'Which hook is used to manage side effects in functional components?',
         category: 'Hooks',
         pointValue: 5,
         options: [
@@ -445,14 +523,21 @@ const seedData = [
         category: 'Performance',
         pointValue: 15,
         options: [
-          { content: 'A lightweight copy of the real DOM in memory', isCorrect: true },
-          { content: 'A separate browser window for testing', isCorrect: false },
+          {
+            content: 'A lightweight copy of the real DOM in memory',
+            isCorrect: true,
+          },
+          {
+            content: 'A separate browser window for testing',
+            isCorrect: false,
+          },
           { content: 'An external library for styling', isCorrect: false },
           { content: 'A way to run React on mobile devices', isCorrect: false },
         ],
       },
       {
-        content: 'Which hook is used to pass data through the component tree without prop-drilling?',
+        content:
+          'Which hook is used to pass data through the component tree without prop-drilling?',
         category: 'Context',
         pointValue: 10,
         options: [
@@ -463,7 +548,8 @@ const seedData = [
         ],
       },
       {
-        content: 'How do you prevent a component from re-rendering when props haven\'t changed?',
+        content:
+          "How do you prevent a component from re-rendering when props haven't changed?",
         category: 'Performance',
         pointValue: 20,
         options: [
@@ -478,14 +564,18 @@ const seedData = [
         category: 'Performance',
         pointValue: 10,
         options: [
-          { content: 'To uniquely identify elements for efficient DOM updates', isCorrect: true },
+          {
+            content: 'To uniquely identify elements for efficient DOM updates',
+            isCorrect: true,
+          },
           { content: 'To encrypt list items', isCorrect: false },
           { content: 'To style items differently', isCorrect: false },
           { content: 'To sort items automatically', isCorrect: false },
         ],
       },
       {
-        content: 'What is the first argument passed to a "reducer" function in `useReducer`?',
+        content:
+          'What is the first argument passed to a "reducer" function in `useReducer`?',
         category: 'Hooks',
         pointValue: 15,
         options: [
@@ -496,7 +586,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which hook would you use to store a mutable value that doesn\'t trigger re-renders?',
+        content:
+          "Which hook would you use to store a mutable value that doesn't trigger re-renders?",
         category: 'Hooks',
         pointValue: 15,
         options: [
@@ -511,7 +602,10 @@ const seedData = [
         category: 'Context',
         pointValue: 10,
         options: [
-          { content: 'Passing data through multiple layers of components', isCorrect: true },
+          {
+            content: 'Passing data through multiple layers of components',
+            isCorrect: true,
+          },
           { content: 'A tool for measuring performance', isCorrect: false },
           { content: 'A way to inject CSS into components', isCorrect: false },
           { content: 'A security vulnerability in React', isCorrect: false },
@@ -540,7 +634,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which hook returns a memoized version of a callback function?',
+        content:
+          'Which hook returns a memoized version of a callback function?',
         category: 'Hooks',
         pointValue: 15,
         options: [
@@ -555,17 +650,25 @@ const seedData = [
         category: 'Performance',
         pointValue: 10,
         options: [
-          { content: 'A tool for highlighting potential problems in an application', isCorrect: true },
+          {
+            content:
+              'A tool for highlighting potential problems in an application',
+            isCorrect: true,
+          },
           { content: 'A way to enforce TypeScript usage', isCorrect: false },
           { content: 'A setting to disable all hooks', isCorrect: false },
-          { content: 'A mode that makes React run in a single thread', isCorrect: false },
+          {
+            content: 'A mode that makes React run in a single thread',
+            isCorrect: false,
+          },
         ],
       },
     ],
   },
   {
     title: 'NestJS Backend Development',
-    description: 'Learn NestJS architecture: Dependency Injection, Controllers, Providers, and Guards.',
+    description:
+      'Learn NestJS architecture: Dependency Injection, Controllers, Providers, and Guards.',
     duration: 20,
     questions: [
       {
@@ -584,7 +687,10 @@ const seedData = [
         category: 'DI',
         pointValue: 10,
         options: [
-          { content: 'Handling incoming requests and returning responses', isCorrect: true },
+          {
+            content: 'Handling incoming requests and returning responses',
+            isCorrect: true,
+          },
           { content: 'Directly querying the database', isCorrect: false },
           { content: 'Defining application configuration', isCorrect: false },
           { content: 'Managing CSS styles for the server', isCorrect: false },
@@ -598,7 +704,10 @@ const seedData = [
           { content: 'Through the constructor of a class', isCorrect: true },
           { content: 'Via global variable access', isCorrect: false },
           { content: 'Using a manual "new Service()" call', isCorrect: false },
-          { content: 'By importing files directly into methods', isCorrect: false },
+          {
+            content: 'By importing files directly into methods',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -606,7 +715,10 @@ const seedData = [
         category: 'Middleware',
         pointValue: 20,
         options: [
-          { content: 'Authentication and Authorization logic', isCorrect: true },
+          {
+            content: 'Authentication and Authorization logic',
+            isCorrect: true,
+          },
           { content: 'Logging request duration', isCorrect: false },
           { content: 'Transforming response data', isCorrect: false },
           { content: 'Managing database transactions', isCorrect: false },
@@ -635,7 +747,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which decorator marks a class as a provider that can be managed by the Nest IoC container?',
+        content:
+          'Which decorator marks a class as a provider that can be managed by the Nest IoC container?',
         category: 'DI',
         pointValue: 10,
         options: [
@@ -650,18 +763,28 @@ const seedData = [
         category: 'Modules',
         pointValue: 20,
         options: [
-          { content: 'By defining a static register() or forRoot() method', isCorrect: true },
+          {
+            content: 'By defining a static register() or forRoot() method',
+            isCorrect: true,
+          },
           { content: 'By using the "dynamic" keyword', isCorrect: false },
-          { content: 'By importing it at runtime using "require"', isCorrect: false },
+          {
+            content: 'By importing it at runtime using "require"',
+            isCorrect: false,
+          },
           { content: 'Modules cannot be dynamic in NestJS', isCorrect: false },
         ],
       },
       {
-        content: 'What is the purpose of the "main.ts" file in a NestJS project?',
+        content:
+          'What is the purpose of the "main.ts" file in a NestJS project?',
         category: 'Modules',
         pointValue: 5,
         options: [
-          { content: 'To bootstrap the application using NestFactory', isCorrect: true },
+          {
+            content: 'To bootstrap the application using NestFactory',
+            isCorrect: true,
+          },
           { content: 'To define database migrations', isCorrect: false },
           { content: 'To store environment variables', isCorrect: false },
           { content: 'To list all dependencies', isCorrect: false },
@@ -696,7 +819,10 @@ const seedData = [
         options: [
           { content: 'Using Exception Filters', isCorrect: true },
           { content: 'Using a try-catch in main.ts', isCorrect: false },
-          { content: 'By setting an "error" property in app.module', isCorrect: false },
+          {
+            content: 'By setting an "error" property in app.module',
+            isCorrect: false,
+          },
           { content: 'Exceptions are handled by the OS', isCorrect: false },
         ],
       },
@@ -704,7 +830,8 @@ const seedData = [
   },
   {
     title: 'Node.js Runtime Deep Dive',
-    description: 'Explore the internals of Node.js: Event Loop, Streams, and Buffer management.',
+    description:
+      'Explore the internals of Node.js: Event Loop, Streams, and Buffer management.',
     duration: 12,
     questions: [
       {
@@ -734,7 +861,10 @@ const seedData = [
         category: 'Event Loop',
         pointValue: 20,
         options: [
-          { content: 'Asynchronous I/O and event loop management', isCorrect: true },
+          {
+            content: 'Asynchronous I/O and event loop management',
+            isCorrect: true,
+          },
           { content: 'Rendering HTML templates', isCorrect: false },
           { content: 'Managing npm packages', isCorrect: false },
           { content: 'Compiling C++ to JS', isCorrect: false },
@@ -745,9 +875,15 @@ const seedData = [
         category: 'Event Loop',
         pointValue: 15,
         options: [
-          { content: 'Operations don\'t stop the execution of the program', isCorrect: true },
+          {
+            content: "Operations don't stop the execution of the program",
+            isCorrect: true,
+          },
           { content: 'Input and output are disabled', isCorrect: false },
-          { content: 'The program waits for each task to finish', isCorrect: false },
+          {
+            content: 'The program waits for each task to finish',
+            isCorrect: false,
+          },
           { content: 'Data is written directly to memory', isCorrect: false },
         ],
       },
@@ -767,14 +903,18 @@ const seedData = [
         category: 'Streams',
         pointValue: 15,
         options: [
-          { content: 'An abstract interface for working with streaming data', isCorrect: true },
+          {
+            content: 'An abstract interface for working with streaming data',
+            isCorrect: true,
+          },
           { content: 'A way to play videos in the terminal', isCorrect: false },
           { content: 'A real-time connection to a database', isCorrect: false },
           { content: 'A type of recursive function', isCorrect: false },
         ],
       },
       {
-        content: 'Which method is used to read the entire content of a file synchronously?',
+        content:
+          'Which method is used to read the entire content of a file synchronously?',
         category: 'Core Modules',
         pointValue: 10,
         options: [
@@ -789,7 +929,11 @@ const seedData = [
         category: 'Event Loop',
         pointValue: 20,
         options: [
-          { content: 'To schedule a callback to run in the next iteration of the event loop', isCorrect: true },
+          {
+            content:
+              'To schedule a callback to run in the next iteration of the event loop',
+            isCorrect: true,
+          },
           { content: 'To stop the process immediately', isCorrect: false },
           { content: 'To measure performance', isCorrect: false },
           { content: 'To wait for 1 millisecond', isCorrect: false },
@@ -807,7 +951,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which event is emitted when an unhandled Promise rejection occurs?',
+        content:
+          'Which event is emitted when an unhandled Promise rejection occurs?',
         category: 'Event Loop',
         pointValue: 20,
         options: [
@@ -823,7 +968,10 @@ const seedData = [
         pointValue: 10,
         options: [
           { content: 'Read-Eval-Print Loop', isCorrect: true },
-          { content: 'Runtime Environment for Programming Languages', isCorrect: false },
+          {
+            content: 'Runtime Environment for Programming Languages',
+            isCorrect: false,
+          },
           { content: 'Real-time Event Process Library', isCorrect: false },
           { content: 'Responsive Element Position Layout', isCorrect: false },
         ],
@@ -833,7 +981,10 @@ const seedData = [
         category: 'Core Modules',
         pointValue: 5,
         options: [
-          { content: 'To manage metadata and dependencies of a project', isCorrect: true },
+          {
+            content: 'To manage metadata and dependencies of a project',
+            isCorrect: true,
+          },
           { content: 'To store source code', isCorrect: false },
           { content: 'To define CSS variables', isCorrect: false },
           { content: 'To configure the operating system', isCorrect: false },
@@ -843,7 +994,8 @@ const seedData = [
   },
   {
     title: 'PostgreSQL & SQL Mastery',
-    description: 'Relational database concepts: Joins, Indexing, Transactions, and Normalization.',
+    description:
+      'Relational database concepts: Joins, Indexing, Transactions, and Normalization.',
     duration: 15,
     questions: [
       {
@@ -858,7 +1010,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which JOIN returns all rows from the left table even if there are no matches in the right?',
+        content:
+          'Which JOIN returns all rows from the left table even if there are no matches in the right?',
         category: 'DDL/DML',
         pointValue: 10,
         options: [
@@ -873,7 +1026,10 @@ const seedData = [
         category: 'DDL/DML',
         pointValue: 5,
         options: [
-          { content: 'A unique identifier for each row in a table', isCorrect: true },
+          {
+            content: 'A unique identifier for each row in a table',
+            isCorrect: true,
+          },
           { content: 'The first column of any table', isCorrect: false },
           { content: 'A key used for encryption', isCorrect: false },
           { content: 'A column that allows null values', isCorrect: false },
@@ -895,14 +1051,21 @@ const seedData = [
         category: 'Transactions',
         pointValue: 20,
         options: [
-          { content: 'Atomicity, Consistency, Isolation, Durability', isCorrect: true },
-          { content: 'Accuracy, Completeness, Integrity, Dependability', isCorrect: false },
+          {
+            content: 'Atomicity, Consistency, Isolation, Durability',
+            isCorrect: true,
+          },
+          {
+            content: 'Accuracy, Completeness, Integrity, Dependability',
+            isCorrect: false,
+          },
           { content: 'Action, Commit, Insert, Delete', isCorrect: false },
           { content: 'Authority, Control, Index, Data', isCorrect: false },
         ],
       },
       {
-        content: 'Which command is used to remove all records from a table without deleting the table itself?',
+        content:
+          'Which command is used to remove all records from a table without deleting the table itself?',
         category: 'DDL/DML',
         pointValue: 10,
         options: [
@@ -917,7 +1080,10 @@ const seedData = [
         category: 'DDL/DML',
         pointValue: 10,
         options: [
-          { content: 'A column that creates a relationship between two tables', isCorrect: true },
+          {
+            content: 'A column that creates a relationship between two tables',
+            isCorrect: true,
+          },
           { content: 'A key imported from another database', isCorrect: false },
           { content: 'A key used for international data', isCorrect: false },
           { content: 'A secret column', isCorrect: false },
@@ -928,10 +1094,19 @@ const seedData = [
         category: 'Indexing',
         pointValue: 15,
         options: [
-          { content: 'Organizing data to reduce redundancy and dependency', isCorrect: true },
+          {
+            content: 'Organizing data to reduce redundancy and dependency',
+            isCorrect: true,
+          },
           { content: 'Converting all text to uppercase', isCorrect: false },
-          { content: 'Setting default values for all columns', isCorrect: false },
-          { content: 'Making the database accessible to all users', isCorrect: false },
+          {
+            content: 'Setting default values for all columns',
+            isCorrect: false,
+          },
+          {
+            content: 'Making the database accessible to all users',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -961,7 +1136,10 @@ const seedData = [
         category: 'Transactions',
         pointValue: 20,
         options: [
-          { content: 'A unit of work that is performed against a database', isCorrect: true },
+          {
+            content: 'A unit of work that is performed against a database',
+            isCorrect: true,
+          },
           { content: 'Any SELECT query', isCorrect: false },
           { content: 'A log of user actions', isCorrect: false },
           { content: 'The process of backing up data', isCorrect: false },
@@ -972,7 +1150,11 @@ const seedData = [
         category: 'DDL/DML',
         pointValue: 15,
         options: [
-          { content: 'To group rows that have the same values into summary rows', isCorrect: true },
+          {
+            content:
+              'To group rows that have the same values into summary rows',
+            isCorrect: true,
+          },
           { content: 'To sort data alphabetically', isCorrect: false },
           { content: 'To combine two tables', isCorrect: false },
           { content: 'To create a sub-database', isCorrect: false },
@@ -982,7 +1164,8 @@ const seedData = [
   },
   {
     title: 'Docker & DevOps Essentials',
-    description: 'Master containerization with Docker and understand CI/CD workflows.',
+    description:
+      'Master containerization with Docker and understand CI/CD workflows.',
     duration: 15,
     questions: [
       {
@@ -990,8 +1173,15 @@ const seedData = [
         category: 'Containers',
         pointValue: 10,
         options: [
-          { content: 'A read-only template with instructions for creating a container', isCorrect: true },
-          { content: 'A screenshot of a running application', isCorrect: false },
+          {
+            content:
+              'A read-only template with instructions for creating a container',
+            isCorrect: true,
+          },
+          {
+            content: 'A screenshot of a running application',
+            isCorrect: false,
+          },
           { content: 'A compressed ZIP file of source code', isCorrect: false },
           { content: 'A configuration file for the server', isCorrect: false },
         ],
@@ -1012,8 +1202,14 @@ const seedData = [
         category: 'Orchestration',
         pointValue: 15,
         options: [
-          { content: 'Defining and running multi-container applications', isCorrect: true },
-          { content: 'Editing source code inside containers', isCorrect: false },
+          {
+            content: 'Defining and running multi-container applications',
+            isCorrect: true,
+          },
+          {
+            content: 'Editing source code inside containers',
+            isCorrect: false,
+          },
           { content: 'Monitoring server performance', isCorrect: false },
           { content: 'Automating git commits', isCorrect: false },
         ],
@@ -1023,8 +1219,14 @@ const seedData = [
         category: 'Containers',
         pointValue: 15,
         options: [
-          { content: 'A mechanism for persisting data generated by containers', isCorrect: true },
-          { content: 'The amount of RAM used by a container', isCorrect: false },
+          {
+            content: 'A mechanism for persisting data generated by containers',
+            isCorrect: true,
+          },
+          {
+            content: 'The amount of RAM used by a container',
+            isCorrect: false,
+          },
           { content: 'The network bandwidth limit', isCorrect: false },
           { content: 'A measure of CPU utilization', isCorrect: false },
         ],
@@ -1034,14 +1236,21 @@ const seedData = [
         category: 'CI/CD',
         pointValue: 10,
         options: [
-          { content: 'Continuous Integration and Continuous Deployment', isCorrect: true },
+          {
+            content: 'Continuous Integration and Continuous Deployment',
+            isCorrect: true,
+          },
           { content: 'Code Inspection and Code Delivery', isCorrect: false },
           { content: 'Computer Interface and Cloud Data', isCorrect: false },
-          { content: 'Correct Implementation and Constant Debugging', isCorrect: false },
+          {
+            content: 'Correct Implementation and Constant Debugging',
+            isCorrect: false,
+          },
         ],
       },
       {
-        content: 'Which instruction in a Dockerfile defines the default command to run when the container starts?',
+        content:
+          'Which instruction in a Dockerfile defines the default command to run when the container starts?',
         category: 'Containers',
         pointValue: 15,
         options: [
@@ -1056,8 +1265,15 @@ const seedData = [
         category: 'Containers',
         pointValue: 20,
         options: [
-          { content: 'A change to an image, represented by an instruction in the Dockerfile', isCorrect: true },
-          { content: 'A security firewall around the container', isCorrect: false },
+          {
+            content:
+              'A change to an image, represented by an instruction in the Dockerfile',
+            isCorrect: true,
+          },
+          {
+            content: 'A security firewall around the container',
+            isCorrect: false,
+          },
           { content: 'A type of network protocol', isCorrect: false },
           { content: 'The operating system kernel', isCorrect: false },
         ],
@@ -1078,7 +1294,10 @@ const seedData = [
         category: 'Containers',
         pointValue: 5,
         options: [
-          { content: 'A public registry for sharing Docker images', isCorrect: true },
+          {
+            content: 'A public registry for sharing Docker images',
+            isCorrect: true,
+          },
           { content: 'A documentation site for DevOps', isCorrect: false },
           { content: 'A cloud hosting provider', isCorrect: false },
           { content: 'A social network for developers', isCorrect: false },
@@ -1089,10 +1308,17 @@ const seedData = [
         category: 'CI/CD',
         pointValue: 20,
         options: [
-          { content: 'Managing infrastructure using configuration files rather than manual processes', isCorrect: true },
+          {
+            content:
+              'Managing infrastructure using configuration files rather than manual processes',
+            isCorrect: true,
+          },
           { content: 'Writing code for servers in Assembly', isCorrect: false },
           { content: 'Using a GUI to configure networks', isCorrect: false },
-          { content: 'Printing out the source code for the hardware', isCorrect: false },
+          {
+            content: 'Printing out the source code for the hardware',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -1111,17 +1337,24 @@ const seedData = [
         category: 'Containers',
         pointValue: 15,
         options: [
-          { content: 'To exclude files/directories from the build context', isCorrect: true },
+          {
+            content: 'To exclude files/directories from the build context',
+            isCorrect: true,
+          },
           { content: 'To hide secrets from the terminal', isCorrect: false },
           { content: 'To disable certain Docker commands', isCorrect: false },
-          { content: 'To ignore errors during container execution', isCorrect: false },
+          {
+            content: 'To ignore errors during container execution',
+            isCorrect: false,
+          },
         ],
       },
     ],
   },
   {
     title: 'Git Mastery & Workflow',
-    description: 'Learn Git internals, branching strategies, and efficient collaboration techniques.',
+    description:
+      'Learn Git internals, branching strategies, and efficient collaboration techniques.',
     duration: 10,
     questions: [
       {
@@ -1151,8 +1384,15 @@ const seedData = [
         category: 'Branching',
         pointValue: 20,
         options: [
-          { content: 'Merge preserves history exactly as it happened; Rebase rewrites history to be linear', isCorrect: true },
-          { content: 'Merge is for local branches; Rebase is for remote', isCorrect: false },
+          {
+            content:
+              'Merge preserves history exactly as it happened; Rebase rewrites history to be linear',
+            isCorrect: true,
+          },
+          {
+            content: 'Merge is for local branches; Rebase is for remote',
+            isCorrect: false,
+          },
           { content: 'Merge is faster; Rebase is safer', isCorrect: false },
           { content: 'There is no difference', isCorrect: false },
         ],
@@ -1162,14 +1402,18 @@ const seedData = [
         category: 'Internals',
         pointValue: 15,
         options: [
-          { content: 'A pointer to the current branch/commit', isCorrect: true },
+          {
+            content: 'A pointer to the current branch/commit',
+            isCorrect: true,
+          },
           { content: 'The first commit in a repository', isCorrect: false },
           { content: 'The master branch', isCorrect: false },
           { content: 'A command to see the top of a file', isCorrect: false },
         ],
       },
       {
-        content: 'Which command is used to move changes from a temporary area back to the working directory?',
+        content:
+          'Which command is used to move changes from a temporary area back to the working directory?',
         category: 'Branching',
         pointValue: 15,
         options: [
@@ -1184,8 +1428,15 @@ const seedData = [
         category: 'Conflict Resolution',
         pointValue: 20,
         options: [
-          { content: 'Applies the changes introduced by some existing commits to the current branch', isCorrect: true },
-          { content: 'Selects the best version of a file automatically', isCorrect: false },
+          {
+            content:
+              'Applies the changes introduced by some existing commits to the current branch',
+            isCorrect: true,
+          },
+          {
+            content: 'Selects the best version of a file automatically',
+            isCorrect: false,
+          },
           { content: 'Deletes unnecessary branches', isCorrect: false },
           { content: 'Syncs the repository with a remote', isCorrect: false },
         ],
@@ -1206,14 +1457,19 @@ const seedData = [
         category: 'Conflict Resolution',
         pointValue: 10,
         options: [
-          { content: 'When two branches have changes in the same line of a file', isCorrect: true },
+          {
+            content:
+              'When two branches have changes in the same line of a file',
+            isCorrect: true,
+          },
           { content: 'When the server is down', isCorrect: false },
           { content: 'When you forget your password', isCorrect: false },
           { content: 'When you delete a file by mistake', isCorrect: false },
         ],
       },
       {
-        content: 'Which command is used to download objects and refs from another repository?',
+        content:
+          'Which command is used to download objects and refs from another repository?',
         category: 'Branching',
         pointValue: 10,
         options: [
@@ -1228,7 +1484,10 @@ const seedData = [
         category: 'Branching',
         pointValue: 10,
         options: [
-          { content: 'To specify which files Git should ignore', isCorrect: true },
+          {
+            content: 'To specify which files Git should ignore',
+            isCorrect: true,
+          },
           { content: 'To store encrypted passwords', isCorrect: false },
           { content: 'To list all project contributors', isCorrect: false },
           { content: 'To define project dependencies', isCorrect: false },
@@ -1250,8 +1509,14 @@ const seedData = [
         category: 'Internals',
         pointValue: 20,
         options: [
-          { content: 'To record when the tips of branches were updated', isCorrect: true },
-          { content: 'To log all HTTP requests to the server', isCorrect: false },
+          {
+            content: 'To record when the tips of branches were updated',
+            isCorrect: true,
+          },
+          {
+            content: 'To log all HTTP requests to the server',
+            isCorrect: false,
+          },
           { content: 'To list all deleted files', isCorrect: false },
           { content: 'To see the size of each commit', isCorrect: false },
         ],
@@ -1260,7 +1525,8 @@ const seedData = [
   },
   {
     title: 'Software Security & OWASP',
-    description: 'Understand common web vulnerabilities and how to protect your applications.',
+    description:
+      'Understand common web vulnerabilities and how to protect your applications.',
     duration: 15,
     questions: [
       {
@@ -1275,7 +1541,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which vulnerability allows an attacker to execute arbitrary SQL code?',
+        content:
+          'Which vulnerability allows an attacker to execute arbitrary SQL code?',
         category: 'OWASP',
         pointValue: 15,
         options: [
@@ -1290,7 +1557,11 @@ const seedData = [
         category: 'Encryption',
         pointValue: 20,
         options: [
-          { content: 'To prevent rainbow table attacks by adding random data to each password', isCorrect: true },
+          {
+            content:
+              'To prevent rainbow table attacks by adding random data to each password',
+            isCorrect: true,
+          },
           { content: 'To make the hash shorter', isCorrect: false },
           { content: 'To encrypt the password twice', isCorrect: false },
           { content: 'To speed up the hashing process', isCorrect: false },
@@ -1308,7 +1579,8 @@ const seedData = [
         ],
       },
       {
-        content: 'Which HTTP header is used to prevent the browser from rendering a page in a <frame>?',
+        content:
+          'Which HTTP header is used to prevent the browser from rendering a page in a <frame>?',
         category: 'OWASP',
         pointValue: 20,
         options: [
@@ -1345,10 +1617,20 @@ const seedData = [
         category: 'OWASP',
         pointValue: 10,
         options: [
-          { content: 'Trying every possible password combination until one works', isCorrect: true },
-          { content: 'Crashing the server with too much traffic', isCorrect: false },
+          {
+            content:
+              'Trying every possible password combination until one works',
+            isCorrect: true,
+          },
+          {
+            content: 'Crashing the server with too much traffic',
+            isCorrect: false,
+          },
           { content: 'Stealing physical hardware', isCorrect: false },
-          { content: 'Using social engineering to get a password', isCorrect: false },
+          {
+            content: 'Using social engineering to get a password',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -1356,14 +1638,25 @@ const seedData = [
         category: 'OWASP',
         pointValue: 15,
         options: [
-          { content: 'Giving users only the minimum access needed for their job', isCorrect: true },
-          { content: 'Hiring fewer developers to save money', isCorrect: false },
+          {
+            content:
+              'Giving users only the minimum access needed for their job',
+            isCorrect: true,
+          },
+          {
+            content: 'Hiring fewer developers to save money',
+            isCorrect: false,
+          },
           { content: 'Using the cheapest hosting provider', isCorrect: false },
-          { content: 'Writing code with as few characters as possible', isCorrect: false },
+          {
+            content: 'Writing code with as few characters as possible',
+            isCorrect: false,
+          },
         ],
       },
       {
-        content: 'Which algorithm is currently considered secure for password hashing?',
+        content:
+          'Which algorithm is currently considered secure for password hashing?',
         category: 'Encryption',
         pointValue: 20,
         options: [
@@ -1378,10 +1671,17 @@ const seedData = [
         category: 'OWASP',
         pointValue: 15,
         options: [
-          { content: 'Preventing abuse by limiting the number of requests a user can make', isCorrect: true },
+          {
+            content:
+              'Preventing abuse by limiting the number of requests a user can make',
+            isCorrect: true,
+          },
           { content: 'Charging users based on their usage', isCorrect: false },
           { content: 'Optimizing database queries', isCorrect: false },
-          { content: 'Restricting access to certain geographical areas', isCorrect: false },
+          {
+            content: 'Restricting access to certain geographical areas',
+            isCorrect: false,
+          },
         ],
       },
       {
@@ -1389,7 +1689,10 @@ const seedData = [
         category: 'OWASP',
         pointValue: 20,
         options: [
-          { content: 'A decoy system used to lure and study attackers', isCorrect: true },
+          {
+            content: 'A decoy system used to lure and study attackers',
+            isCorrect: true,
+          },
           { content: 'A very secure database', isCorrect: false },
           { content: 'A password manager', isCorrect: false },
           { content: 'A type of computer virus', isCorrect: false },
@@ -1445,7 +1748,7 @@ async function runSeed() {
           questionId: question.id,
           content: opt.content,
           isCorrect: opt.isCorrect,
-        }))
+        })),
       );
     }
   }

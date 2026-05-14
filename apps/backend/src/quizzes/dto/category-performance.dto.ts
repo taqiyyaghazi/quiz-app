@@ -20,7 +20,10 @@ export class CategoryPerformanceDto {
   @IsNotEmpty()
   totalPossibleScore!: number;
 
-  @ApiProperty({ example: 50, description: 'Percentage score in this category' })
+  @ApiProperty({
+    example: 50,
+    description: 'Percentage score in this category',
+  })
   @IsInt()
   @IsNotEmpty()
   percentage!: number;

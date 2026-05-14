@@ -24,7 +24,8 @@ export function useSubmitQuiz({ id, onSuccess, onError }: UseSubmitQuizArgs) {
       }
     },
     onError: (error) => {
-      const errMsg = error?.message || "An error occurred while submitting the quiz.";
+      const errMsg =
+        error?.message || "An error occurred while submitting the quiz.";
       toast({
         variant: "destructive",
         title: "Failed to Submit Quiz",

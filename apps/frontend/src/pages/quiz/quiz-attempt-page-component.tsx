@@ -1,5 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuizAttempt, QuizResultView, QuizAttemptSkeleton } from "@/features/quizzes";
+import {
+  useQuizAttempt,
+  QuizResultView,
+  QuizAttemptSkeleton,
+} from "@/features/quizzes";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button-component";
 import { Navbar } from "@/components/navbar-component";

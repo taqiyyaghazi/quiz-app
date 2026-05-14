@@ -1,5 +1,12 @@
 import { cn } from "@/lib/utils";
-import { Check, CheckCircle2, ChevronDown, ChevronUp, Star, XCircle } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Star,
+  XCircle,
+} from "lucide-react";
 import { Question, QuizAttemptAnswerResult } from "../../types/quizzes-types";
 
 interface QuizResultReviewItemProps {

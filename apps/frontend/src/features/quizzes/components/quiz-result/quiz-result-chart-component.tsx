@@ -1,19 +1,18 @@
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer 
-} from 'recharts';
-import { PieChart as PieChartIcon } from 'lucide-react';
-import { CategoryPerformance } from '../../types/quizzes-types';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { PieChart as PieChartIcon } from "lucide-react";
+import { CategoryPerformance } from "../../types/quizzes-types";
 
 interface QuizResultChartProps {
   categoryPerformance: CategoryPerformance[];
 }
-
 
 export function QuizResultChart({ categoryPerformance }: QuizResultChartProps) {
   if (!categoryPerformance || categoryPerformance.length === 0) return null;
@@ -43,46 +42,51 @@ export function QuizResultChart({ categoryPerformance }: QuizResultChartProps) {
             margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
             barGap={8}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-            <XAxis 
-              dataKey="categoryName" 
-              axisLine={false} 
-              tickLine={false} 
-              tick={{ fill: '#64748b', fontSize: 12, fontWeight: 500 }}
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#f1f5f9"
+            />
+            <XAxis
+              dataKey="categoryName"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#64748b", fontSize: 12, fontWeight: 500 }}
               dy={10}
             />
-            <YAxis 
-              axisLine={false} 
-              tickLine={false} 
-              tick={{ fill: '#64748b', fontSize: 12 }}
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#64748b", fontSize: 12 }}
               allowDecimals={false}
             />
-            <Tooltip 
-              cursor={{ fill: '#f8fafc' }}
-              contentStyle={{ 
-                borderRadius: '16px', 
-                border: 'none', 
-                boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                padding: '12px'
+            <Tooltip
+              cursor={{ fill: "#f8fafc" }}
+              contentStyle={{
+                borderRadius: "16px",
+                border: "none",
+                boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+                padding: "12px",
               }}
               formatter={(value, name) => {
                 const actualValue = Array.isArray(value) ? value[0] : value;
-                const label = String(name) === 'score' ? 'Your Score' : 'Max Possible';
+                const label =
+                  String(name) === "score" ? "Your Score" : "Max Possible";
                 return [actualValue ?? 0, label];
               }}
             />
-            <Bar 
+            <Bar
               name="score"
-              dataKey="score" 
+              dataKey="score"
               fill="#6366f1"
-              radius={[4, 4, 0, 0]} 
+              radius={[4, 4, 0, 0]}
               barSize={32}
             />
-            <Bar 
+            <Bar
               name="totalPossibleScore"
-              dataKey="totalPossibleScore" 
+              dataKey="totalPossibleScore"
               fill="#e2e8f0"
-              radius={[4, 4, 0, 0]} 
+              radius={[4, 4, 0, 0]}
               barSize={32}
             />
           </BarChart>

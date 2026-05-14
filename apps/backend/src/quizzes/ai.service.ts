@@ -7,6 +7,11 @@ import { DRIZZLE } from '../common/database/database.module';
 import * as schema from '../common/database/schema';
 import { QuizzesService } from './quizzes.service';
 import { configConstants } from '../common/config/constants';
+import {
+  INSIGHT_ICONS,
+  INSIGHT_TYPES,
+  PERFORMANCE_TIERS,
+} from './quizzes.constants';
 
 interface AiInsightResponse {
   type: string;
@@ -25,13 +30,21 @@ export class AiService {
     @Inject(DRIZZLE) private readonly db: NodePgDatabase<typeof schema>,
     private readonly quizzesService: QuizzesService,
   ) {
-    const apiKey = this.configService.get<string>(configConstants.geminiApiKey.key);
+    const apiKey = this.configService.get<string>(
+      configConstants.geminiApiKey.key,
+    );
     this.genAI = new GoogleGenerativeAI(apiKey || '');
   }
 
   @OnEvent('quiz.submitted', { async: true })
-  async handleQuizSubmitted(payload: { attemptId: string; userId: string; quizId: string }) {
-    this.logger.log(`Generating AI insights for attempt ${payload.attemptId}...`);
+  async handleQuizSubmitted(payload: {
+    attemptId: string;
+    userId: string;
+    quizId: string;
+  }) {
+    this.logger.log(
+      `Generating AI insights for attempt ${payload.attemptId}...`,
+    );
 
     try {
       const details = await this.quizzesService.getAttemptDetails(
@@ -54,117 +67,155 @@ export class AiService {
         ${categoryPerformance?.map((cp) => `- ${cp.categoryName}: ${cp.score}/${cp.totalPossibleScore} (${cp.percentage}%)`).join('\n')}
         
         Requirements for the insights:
-        1. Point 1 (strongest): Identify the user's best category and give encouragement.
-        2. Point 2 (solid): Identify another good area or a specific strength.
-        3. Point 3 (focus): Identify areas where the user needs to improve (scored lowest).
-        4. Point 4 (tier): Comment on their overall performance tier and what's next.
+        1. Point 1 (${INSIGHT_TYPES.STRONGEST}): Identify the user's best category and give encouragement.
+        2. Point 2 (${INSIGHT_TYPES.SOLID}): Identify another good area or a specific strength.
+        3. Point 3 (${INSIGHT_TYPES.FOCUS}): Identify areas where the user needs to improve (scored lowest).
+        4. Point 4 (${INSIGHT_TYPES.PERFORMANCE}): Comment on their overall performance tier and what's next.
         
         Return the result strictly as a JSON array of objects with the following structure:
         [
           {
-            "type": "strongest" | "solid" | "focus" | "performance",
+            "type": "${INSIGHT_TYPES.STRONGEST}" | "${INSIGHT_TYPES.SOLID}" | "${INSIGHT_TYPES.FOCUS}" | "${INSIGHT_TYPES.PERFORMANCE}",
             "title": "Short catchy title",
             "content": "A detailed but concise 1-2 sentence explanation or advice.",
-            "icon": "Trophy" | "Lightbulb" | "Target" | "TrendingUp"
+            "icon": "${INSIGHT_ICONS.TROPHY}" | "${INSIGHT_ICONS.LIGHTBULB}" | "${INSIGHT_ICONS.TARGET}" | "${INSIGHT_ICONS.TRENDING_UP}"
           }
         ]
         
-        Available icons: Trophy, Lightbulb, Target, TrendingUp, Zap, Award, Star.
+        Available icons: ${Object.values(INSIGHT_ICONS).join(', ')}.
         Only output the valid JSON array.
       `;
 
-      const model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
+      const model = this.genAI.getGenerativeModel({
+        model: 'gemini-2.5-flash-lite',
+      });
       const response = await model.generateContent(prompt);
       const text = response.response.text();
       const jsonStr = text.replace(/```json|```/g, '').trim();
       const insights = JSON.parse(jsonStr);
 
-      const insightInserts = (insights as AiInsightResponse[]).map((insight) => ({
-        attemptId: payload.attemptId,
-        type: insight.type,
-        title: insight.title,
-        content: insight.content,
-        icon: insight.icon,
-      }));
+      const insightInserts = (insights as AiInsightResponse[]).map(
+        (insight) => ({
+          attemptId: payload.attemptId,
+          type: insight.type,
+          title: insight.title,
+          content: insight.content,
+          icon: insight.icon,
+        }),
+      );
 
       await this.db.insert(schema.aiInsights).values(insightInserts);
 
-      this.logger.log(`Successfully generated ${insights.length} insights for attempt ${payload.attemptId}`);
+      this.logger.log(
+        `Successfully generated ${insights.length} insights for attempt ${payload.attemptId}`,
+      );
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       const errorStack = error instanceof Error ? error.stack : undefined;
-      this.logger.error(`Failed to generate AI insights: ${errorMessage}. Falling back to rule-based insights.`, errorStack);
-      
+      this.logger.error(
+        `Failed to generate AI insights: ${errorMessage}. Falling back to rule-based insights.`,
+        errorStack,
+      );
+
       try {
-        await this.generateRuleBasedInsights(payload.attemptId, payload.quizId, payload.userId);
+        await this.generateRuleBasedInsights(
+          payload.attemptId,
+          payload.quizId,
+          payload.userId,
+        );
       } catch (fallbackError) {
-        const fallbackMsg = fallbackError instanceof Error ? fallbackError.message : String(fallbackError);
-        this.logger.error(`Failed to generate fallback insights: ${fallbackMsg}`);
+        const fallbackMsg =
+          fallbackError instanceof Error
+            ? fallbackError.message
+            : String(fallbackError);
+        this.logger.error(
+          `Failed to generate fallback insights: ${fallbackMsg}`,
+        );
       }
     }
   }
 
-  private async generateRuleBasedInsights(attemptId: string, quizId: string, userId: string) {
-    const details = await this.quizzesService.getAttemptDetails(quizId, attemptId, userId);
+  private async generateRuleBasedInsights(
+    attemptId: string,
+    quizId: string,
+    userId: string,
+  ) {
+    const details = await this.quizzesService.getAttemptDetails(
+      quizId,
+      attemptId,
+      userId,
+    );
     const { result } = details;
     const { categoryPerformance, performanceCategory } = result;
 
     if (!categoryPerformance || categoryPerformance.length === 0) return;
 
-    const sortedCategories = [...categoryPerformance].sort((a, b) => b.percentage - a.percentage);
+    const sortedCategories = [...categoryPerformance].sort(
+      (a, b) => b.percentage - a.percentage,
+    );
     const strongest = sortedCategories[0];
     const weakest = sortedCategories[sortedCategories.length - 1];
-    
-    const insights = [
+
+    const insights: {
+      attemptId: string;
+      type: (typeof INSIGHT_TYPES)[keyof typeof INSIGHT_TYPES];
+      title: string;
+      content: string;
+      icon: string;
+    }[] = [
       {
         attemptId,
-        type: 'strongest',
+        type: INSIGHT_TYPES.STRONGEST,
         title: `Mastery in ${strongest.categoryName}`,
         content: `You demonstrated exceptional skill in ${strongest.categoryName} with ${strongest.percentage}% accuracy. This is clearly your strongest suit!`,
-        icon: 'Trophy',
+        icon: INSIGHT_ICONS.TROPHY,
       },
       {
         attemptId,
-        type: 'focus',
+        type: INSIGHT_TYPES.FOCUS,
         title: `Improvement: ${weakest.categoryName}`,
         content: `Your performance in ${weakest.categoryName} (${weakest.percentage}%) shows room for growth. Try reviewing the fundamental concepts in this area.`,
-        icon: 'Target',
+        icon: INSIGHT_ICONS.TARGET,
       },
     ];
 
-    if (performanceCategory === 'Advanced') {
+    if (performanceCategory === PERFORMANCE_TIERS.ADVANCED) {
       insights.push({
         attemptId,
-        type: 'performance',
+        type: INSIGHT_TYPES.PERFORMANCE,
         title: 'Elite Performance',
-        content: 'Your overall score is outstanding. You have a deep understanding of the subject matter. Keep maintaining this high standard!',
-        icon: 'Star',
+        content:
+          'Your overall score is outstanding. You have a deep understanding of the subject matter. Keep maintaining this high standard!',
+        icon: INSIGHT_ICONS.STAR,
       });
-    } else if (performanceCategory === 'Intermediate') {
+    } else if (performanceCategory === PERFORMANCE_TIERS.INTERMEDIATE) {
       insights.push({
         attemptId,
-        type: 'performance',
+        type: INSIGHT_TYPES.PERFORMANCE,
         title: 'Steady Progress',
-        content: 'You have a good grasp of the basics. Focus on the areas marked for improvement to reach the Advanced tier.',
-        icon: 'TrendingUp',
+        content:
+          'You have a good grasp of the basics. Focus on the areas marked for improvement to reach the Advanced tier.',
+        icon: INSIGHT_ICONS.TRENDING_UP,
       });
     } else {
       insights.push({
         attemptId,
-        type: 'performance',
+        type: INSIGHT_TYPES.PERFORMANCE,
         title: 'Building Foundations',
-        content: 'You are at the beginning of your journey. Consistent practice and reviewing your mistakes will help you level up quickly.',
-        icon: 'Lightbulb',
+        content:
+          'You are at the beginning of your journey. Consistent practice and reviewing your mistakes will help you level up quickly.',
+        icon: INSIGHT_ICONS.LIGHTBULB,
       });
     }
 
     if (sortedCategories.length > 2 && sortedCategories[1].percentage >= 50) {
       insights.push({
         attemptId,
-        type: 'solid',
+        type: INSIGHT_TYPES.SOLID,
         title: `Solid: ${sortedCategories[1].categoryName}`,
         content: `You also performed well in ${sortedCategories[1].categoryName}. Maintaining this consistency across multiple topics is key.`,
-        icon: 'Award',
+        icon: INSIGHT_ICONS.AWARD,
       });
     }
 

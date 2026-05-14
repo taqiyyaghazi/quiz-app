@@ -22,7 +22,10 @@ export function QuizAttemptsSkeleton() {
         {/* Stats Grid Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-3xl border border-slate-100 p-6 flex items-center gap-5">
+            <div
+              key={i}
+              className="bg-white rounded-3xl border border-slate-100 p-6 flex items-center gap-5"
+            >
               <Skeleton className="h-14 w-14 rounded-2xl shrink-0" />
               <div className="space-y-2 flex-1">
                 <Skeleton className="h-3 w-20" />
@@ -38,7 +41,10 @@ export function QuizAttemptsSkeleton() {
           <Skeleton className="h-5 w-48" />
           <div className="space-y-4">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-slate-150/60 p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-slate-150/60 p-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+              >
                 <div className="flex items-center gap-4">
                   <Skeleton className="h-11 w-11 rounded-xl shrink-0" />
                   <div className="space-y-2">

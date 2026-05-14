@@ -37,7 +37,7 @@ export function QuizDetailSkeleton() {
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-4 w-32" />
             </div>
-            
+
             <div className="space-y-3">
               <Skeleton className="h-8 w-full" />
               <Skeleton className="h-8 w-3/4" />

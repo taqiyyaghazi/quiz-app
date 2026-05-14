@@ -1,5 +1,9 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuizDetail, useQuizAttempts, QuizAttemptsSkeleton } from "@/features/quizzes";
+import {
+  useQuizDetail,
+  useQuizAttempts,
+  QuizAttemptsSkeleton,
+} from "@/features/quizzes";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Button } from "@/components/ui/button-component";
 import { Navbar } from "@/components/navbar-component";
@@ -235,8 +239,8 @@ export default function QuizAttemptsPage() {
                 No History Yet
               </h3>
               <p className="text-sm text-slate-400 mt-2 leading-relaxed max-w-sm mx-auto">
-                You haven&apos;t taken this quiz yet. Start your first attempt now to
-                test your knowledge!
+                You haven&apos;t taken this quiz yet. Start your first attempt
+                now to test your knowledge!
               </p>
               <Button
                 onClick={() => navigate(`/quiz/${quizDetail.id}`)}

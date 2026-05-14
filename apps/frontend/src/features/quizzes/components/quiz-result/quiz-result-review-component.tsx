@@ -25,9 +25,7 @@ export function QuizResultReview({
     }));
   };
 
-  const isAllExpanded = questions.every(
-    (q) => expandedQuestionIds[q.id],
-  );
+  const isAllExpanded = questions.every((q) => expandedQuestionIds[q.id]);
 
   const toggleAll = () => {
     if (isAllExpanded) {
