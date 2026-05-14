@@ -39,7 +39,6 @@ export async function apiClient<T>(
     ) {
       const returnTo = window.location.pathname;
       window.location.href = `/?expired=true&returnTo=${encodeURIComponent(returnTo)}`;
-      // Return a promise that never resolves to keep the UI in loading state during redirect
       return new Promise(() => {}) as unknown as T;
     }
 

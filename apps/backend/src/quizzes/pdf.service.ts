@@ -94,7 +94,7 @@ export class PdfService {
       .fillColor(this.STYLES.colors.text)
       .fontSize(22)
       .font(this.STYLES.fonts.bold)
-      .text(quizDetail.title, {
+      .text(quizDetail.title, this.STYLES.layout.margin, pdfDocument.y, {
         align: 'center',
         width: this.STYLES.layout.contentWidth,
       });
@@ -105,18 +105,30 @@ export class PdfService {
       .fillColor(this.STYLES.colors.textMuted)
       .fontSize(10)
       .font(this.STYLES.fonts.regular)
-      .text('Review your performance and detailed answers below.', {
-        align: 'center',
-      });
+      .text(
+        'Review your performance and detailed answers below.',
+        this.STYLES.layout.margin,
+        pdfDocument.y,
+        {
+          align: 'center',
+          width: this.STYLES.layout.contentWidth,
+        },
+      );
 
     pdfDocument.moveDown(0.3);
 
     pdfDocument
       .fillColor(this.STYLES.colors.textSlate)
       .fontSize(9)
-      .text(`Attempted on ${new Date(result.completedAt).toLocaleString()}`, {
-        align: 'center',
-      });
+      .text(
+        `Attempted on ${new Date(result.completedAt).toLocaleString()}`,
+        this.STYLES.layout.margin,
+        pdfDocument.y,
+        {
+          align: 'center',
+          width: this.STYLES.layout.contentWidth,
+        },
+      );
 
     pdfDocument.moveDown(2);
   }
