@@ -43,11 +43,13 @@ export async function getAuthCookie(
   app: INestApplication,
   user: { email: string; password: string; name?: string },
 ): Promise<string[]> {
-  await request(app.getHttpServer()).post('/auth/register').send({
-    name: user.name || 'Test User',
-    email: user.email,
-    password: user.password,
-  });
+  await request(app.getHttpServer())
+    .post('/auth/register')
+    .send({
+      name: user.name || 'Test User',
+      email: user.email,
+      password: user.password,
+    });
 
   const loginRes = await request(app.getHttpServer()).post('/auth/login').send({
     email: user.email,

@@ -137,7 +137,6 @@ describe('QuizzesController (e2e)', () => {
     let quizId: string;
     let questionId: string;
     let correctOptionId: string;
-    let wrongOptionId: string;
 
     beforeEach(async () => {
       const [quiz] = await db
@@ -158,11 +157,9 @@ describe('QuizzesController (e2e)', () => {
         .returning();
       correctOptionId = option1.id;
 
-      const [option2] = await db
+      await db
         .insert(schema.options)
-        .values({ questionId, content: 'Wrong', isCorrect: false })
-        .returning();
-      wrongOptionId = option2.id;
+        .values({ questionId, content: 'Wrong', isCorrect: false });
     });
 
     it('should submit successfully and calculate score', async () => {
@@ -232,7 +229,9 @@ describe('QuizzesController (e2e)', () => {
         .post(`/quizzes/${quizId}/submit`)
         .set('Cookie', authCookie)
         .send({
-          answers: [{ questionId: otherQuestion.id, optionId: correctOptionId }],
+          answers: [
+            { questionId: otherQuestion.id, optionId: correctOptionId },
+          ],
         });
 
       expect(response.status).toBe(400);
@@ -246,7 +245,11 @@ describe('QuizzesController (e2e)', () => {
         .returning();
       const [option2] = await db
         .insert(schema.options)
-        .values({ questionId: question2.id, content: 'Q2 Opt', isCorrect: true })
+        .values({
+          questionId: question2.id,
+          content: 'Q2 Opt',
+          isCorrect: true,
+        })
         .returning();
 
       const response = await request(app.getHttpServer())
@@ -254,8 +257,8 @@ describe('QuizzesController (e2e)', () => {
         .set('Cookie', authCookie)
         .send({
           answers: [
-            { questionId, optionId: option2.id }, // Correct option for Q2 being used for Q1
-            { questionId: question2.id, optionId: correctOptionId }, // Correct option for Q1 being used for Q2
+            { questionId, optionId: option2.id },
+            { questionId: question2.id, optionId: correctOptionId },
           ],
         });
 
@@ -303,7 +306,9 @@ describe('QuizzesController (e2e)', () => {
         .set('Cookie', authCookie);
       expect(detailResponse.status).toBe(200);
       expect(detailResponse.body.result.result.attemptId).toBe(attemptId);
-      expect(detailResponse.body.result.result.performanceCategory).toBeDefined();
+      expect(
+        detailResponse.body.result.result.performanceCategory,
+      ).toBeDefined();
 
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
@@ -331,7 +336,6 @@ describe('QuizzesController (e2e)', () => {
         .values({ questionId: question.id, content: 'O', isCorrect: true })
         .returning();
 
-      // User 1 submits
       const submitResponse = await request(app.getHttpServer())
         .post(`/quizzes/${quiz.id}/submit`)
         .set('Cookie', authCookie)
@@ -341,7 +345,6 @@ describe('QuizzesController (e2e)', () => {
 
       const attemptId = submitResponse.body.result.attemptId;
 
-      // User 2 tries to access it
       const detailResponse = await request(app.getHttpServer())
         .get(`/quizzes/${quiz.id}/attempts/${attemptId}`)
         .set('Cookie', otherAuthCookie);
@@ -381,7 +384,7 @@ describe('QuizzesController (e2e)', () => {
       expect(response.status).toBe(200);
       expect(response.header['content-type']).toBe('application/pdf');
       expect(response.body).toBeInstanceOf(Buffer);
-      // PDF header should start with %PDF
+
       expect(response.body.toString('utf-8', 0, 4)).toBe('%PDF');
     });
 

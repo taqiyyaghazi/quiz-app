@@ -47,7 +47,8 @@ describe('AuthController (e2e)', () => {
     });
 
     it('should fail with VALIDATION_ERROR if name is missing', async () => {
-      const { name, ...invalidUser } = validUser;
+      const { email, password } = validUser;
+      const invalidUser = { email, password };
       const response = await request(app.getHttpServer())
         .post('/auth/register')
         .send(invalidUser);
@@ -59,7 +60,8 @@ describe('AuthController (e2e)', () => {
     });
 
     it('should fail with VALIDATION_ERROR if email is missing', async () => {
-      const { email, ...invalidUser } = validUser;
+      const { name, password } = validUser;
+      const invalidUser = { name, password };
       const response = await request(app.getHttpServer())
         .post('/auth/register')
         .send(invalidUser);
@@ -83,7 +85,8 @@ describe('AuthController (e2e)', () => {
     });
 
     it('should fail with VALIDATION_ERROR if password is missing', async () => {
-      const { password, ...invalidUser } = validUser;
+      const { name, email } = validUser;
+      const invalidUser = { name, email };
       const response = await request(app.getHttpServer())
         .post('/auth/register')
         .send(invalidUser);

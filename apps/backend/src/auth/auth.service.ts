@@ -15,29 +15,29 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<void> {
+  async register(registerDto: RegisterDto): Promise<void> {
     const existingUsers = await this.db
       .select({
         id: schema.users.id,
       })
       .from(schema.users)
-      .where(eq(schema.users.email, dto.email))
+      .where(eq(schema.users.email, registerDto.email))
       .limit(1);
 
     if (existingUsers.length > 0) {
       throw new BadRequestException({ code: 'EMAIL_ALREADY_REGISTERED' });
     }
 
-    const hashedPassword = await bcrypt.hash(dto.password, 10);
+    const hashedPassword = await bcrypt.hash(registerDto.password, 10);
 
     await this.db.insert(schema.users).values({
-      name: dto.name,
-      email: dto.email,
+      name: registerDto.name,
+      email: registerDto.email,
       password: hashedPassword,
     });
   }
 
-  async login(dto: LoginDto): Promise<{ accessToken: string }> {
+  async login(loginDto: LoginDto): Promise<{ accessToken: string }> {
     const existingUsers = await this.db
       .select({
         id: schema.users.id,
@@ -45,7 +45,7 @@ export class AuthService {
         password: schema.users.password,
       })
       .from(schema.users)
-      .where(eq(schema.users.email, dto.email))
+      .where(eq(schema.users.email, loginDto.email))
       .limit(1);
 
     const user = existingUsers[0];
@@ -54,7 +54,10 @@ export class AuthService {
       throw new BadRequestException({ code: 'USER_NOT_FOUND' });
     }
 
-    const isPasswordValid = await bcrypt.compare(dto.password, user.password);
+    const isPasswordValid = await bcrypt.compare(
+      loginDto.password,
+      user.password,
+    );
 
     if (!isPasswordValid) {
       throw new BadRequestException({ code: 'INVALID_CREDENTIALS' });

@@ -47,13 +47,13 @@ export class AiService {
     );
 
     try {
-      const details = await this.quizzesService.getAttemptDetails(
+      const attemptDetails = await this.quizzesService.getAttemptDetails(
         payload.quizId,
         payload.attemptId,
         payload.userId,
       );
 
-      const { quizDetail, result } = details;
+      const { quizDetail, result } = attemptDetails;
       const { categoryPerformance, totalScore, performanceCategory } = result;
 
       const prompt = `
@@ -64,7 +64,7 @@ export class AiService {
         Performance Tier: ${performanceCategory}
         
         Category Breakdown:
-        ${categoryPerformance?.map((cp) => `- ${cp.categoryName}: ${cp.score}/${cp.totalPossibleScore} (${cp.percentage}%)`).join('\n')}
+        ${categoryPerformance?.map((category) => `- ${category.categoryName}: ${category.score}/${category.totalPossibleScore} (${category.percentage}%)`).join('\n')}
         
         Requirements for the insights:
         1. Point 1 (${INSIGHT_TYPES.STRONGEST}): Identify the user's best category and give encouragement.
@@ -91,8 +91,8 @@ export class AiService {
       });
       const response = await model.generateContent(prompt);
       const text = response.response.text();
-      const jsonStr = text.replace(/```json|```/g, '').trim();
-      const insights = JSON.parse(jsonStr);
+      const insightsJson = text.replace(/```json|```/g, '').trim();
+      const insights = JSON.parse(insightsJson);
 
       const insightInserts = (insights as AiInsightResponse[]).map(
         (insight) => ({
@@ -141,12 +141,12 @@ export class AiService {
     quizId: string,
     userId: string,
   ) {
-    const details = await this.quizzesService.getAttemptDetails(
+    const attemptDetails = await this.quizzesService.getAttemptDetails(
       quizId,
       attemptId,
       userId,
     );
-    const { result } = details;
+    const { result } = attemptDetails;
     const { categoryPerformance, performanceCategory } = result;
 
     if (!categoryPerformance || categoryPerformance.length === 0) return;
@@ -154,8 +154,8 @@ export class AiService {
     const sortedCategories = [...categoryPerformance].sort(
       (a, b) => b.percentage - a.percentage,
     );
-    const strongest = sortedCategories[0];
-    const weakest = sortedCategories[sortedCategories.length - 1];
+    const strongestCategory = sortedCategories[0];
+    const weakestCategory = sortedCategories[sortedCategories.length - 1];
 
     const insights: {
       attemptId: string;
@@ -167,15 +167,15 @@ export class AiService {
       {
         attemptId,
         type: INSIGHT_TYPES.STRONGEST,
-        title: `Mastery in ${strongest.categoryName}`,
-        content: `You demonstrated exceptional skill in ${strongest.categoryName} with ${strongest.percentage}% accuracy. This is clearly your strongest suit!`,
+        title: `Mastery in ${strongestCategory.categoryName}`,
+        content: `You demonstrated exceptional skill in ${strongestCategory.categoryName} with ${strongestCategory.percentage}% accuracy. This is clearly your strongest suit!`,
         icon: INSIGHT_ICONS.TROPHY,
       },
       {
         attemptId,
         type: INSIGHT_TYPES.FOCUS,
-        title: `Improvement: ${weakest.categoryName}`,
-        content: `Your performance in ${weakest.categoryName} (${weakest.percentage}%) shows room for growth. Try reviewing the fundamental concepts in this area.`,
+        title: `Improvement: ${weakestCategory.categoryName}`,
+        content: `Your performance in ${weakestCategory.categoryName} (${weakestCategory.percentage}%) shows room for growth. Try reviewing the fundamental concepts in this area.`,
         icon: INSIGHT_ICONS.TARGET,
       },
     ];

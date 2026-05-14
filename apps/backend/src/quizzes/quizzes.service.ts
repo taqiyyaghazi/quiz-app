@@ -56,7 +56,7 @@ export class QuizzesService {
   }
 
   async findOne(id: string): Promise<QuizDetailDto> {
-    const quizzesResult = await this.db
+    const quizzes = await this.db
       .select({
         id: schema.quizzes.id,
         title: schema.quizzes.title,
@@ -68,15 +68,15 @@ export class QuizzesService {
       .where(eq(schema.quizzes.id, id))
       .limit(1);
 
-    if (quizzesResult.length === 0) {
+    if (quizzes.length === 0) {
       throw new NotFoundException({
         code: QUIZ_ERROR_CODES.QUIZ_NOT_FOUND,
       });
     }
 
-    const quiz = quizzesResult[0];
+    const quiz = quizzes[0];
 
-    const dbQuestions = await this.db
+    const questions = await this.db
       .select({
         id: schema.questions.id,
         content: schema.questions.content,
@@ -88,10 +88,10 @@ export class QuizzesService {
 
     const questionsList = [];
 
-    if (dbQuestions.length > 0) {
-      const questionIds = dbQuestions.map((q) => q.id);
+    if (questions.length > 0) {
+      const questionIds = questions.map((q) => q.id);
 
-      const dbOptions = await this.db
+      const options = await this.db
         .select({
           id: schema.options.id,
           questionId: schema.options.questionId,
@@ -100,16 +100,15 @@ export class QuizzesService {
         .from(schema.options)
         .where(inArray(schema.options.questionId, questionIds));
 
-      const optionsByQuestionId: Record<string, typeof dbOptions> = {};
-      for (const option of dbOptions) {
+      const optionsByQuestionId: Record<string, typeof options> = {};
+      for (const option of options) {
         if (!optionsByQuestionId[option.questionId]) {
           optionsByQuestionId[option.questionId] = [];
         }
         optionsByQuestionId[option.questionId].push(option);
       }
 
-      // Map questions with their options
-      for (const q of dbQuestions) {
+      for (const q of questions) {
         questionsList.push({
           id: q.id,
           content: q.content,
@@ -150,8 +149,7 @@ export class QuizzesService {
       });
     }
 
-    // Fetch all questions for this quiz
-    const dbQuestions = await this.db
+    const questions = await this.db
       .select({
         id: schema.questions.id,
         pointValue: schema.questions.pointValue,
@@ -159,48 +157,42 @@ export class QuizzesService {
       .from(schema.questions)
       .where(eq(schema.questions.quizId, quizId));
 
-    if (dbQuestions.length === 0) {
+    if (questions.length === 0) {
       throw new BadRequestException({
         code: QUIZ_ERROR_CODES.QUIZ_HAS_NO_QUESTIONS,
       });
     }
 
-    const quizQuestionIds = new Set(dbQuestions.map((q) => q.id));
+    const quizQuestionIds = new Set(questions.map((q) => q.id));
     const submittedQuestionIds = new Set(dto.answers.map((a) => a.questionId));
 
-    // Verify uniqueness of submitted answers
     const seenQuestions = new Set<string>();
-    for (const ans of dto.answers) {
-      if (seenQuestions.has(ans.questionId)) {
+    for (const answer of dto.answers) {
+      if (seenQuestions.has(answer.questionId)) {
         throw new BadRequestException({
           code: QUIZ_ERROR_CODES.DUPLICATE_ANSWERS,
         });
       }
-      seenQuestions.add(ans.questionId);
+      seenQuestions.add(answer.questionId);
     }
 
-    // Verify all submitted question IDs belong to this quiz
-    for (const ans of dto.answers) {
-      if (!quizQuestionIds.has(ans.questionId)) {
+    for (const answer of dto.answers) {
+      if (!quizQuestionIds.has(answer.questionId)) {
         throw new BadRequestException({
           code: QUIZ_ERROR_CODES.INVALID_QUESTION,
         });
       }
     }
 
-    // Check if all quiz questions are answered
-    const allAnswered = dbQuestions.every((q) =>
-      submittedQuestionIds.has(q.id),
-    );
-    if (!allAnswered || submittedQuestionIds.size !== dbQuestions.length) {
+    const allAnswered = questions.every((q) => submittedQuestionIds.has(q.id));
+    if (!allAnswered || submittedQuestionIds.size !== questions.length) {
       throw new BadRequestException({
         code: QUIZ_ERROR_CODES.UNANSWERED_QUESTIONS,
       });
     }
 
-    // Fetch all options for these questions
     const questionIds = Array.from(quizQuestionIds);
-    const dbOptions = await this.db
+    const options = await this.db
       .select({
         id: schema.options.id,
         questionId: schema.options.questionId,
@@ -209,61 +201,57 @@ export class QuizzesService {
       .from(schema.options)
       .where(inArray(schema.options.questionId, questionIds));
 
-    const optionsMap = new Map<string, (typeof dbOptions)[0]>();
-    for (const opt of dbOptions) {
-      optionsMap.set(opt.id, opt);
+    const optionsMap = new Map<string, (typeof options)[0]>();
+    for (const option of options) {
+      optionsMap.set(option.id, option);
     }
 
-    // Validate options
-    for (const ans of dto.answers) {
-      const opt = optionsMap.get(ans.optionId);
-      if (!opt) {
+    for (const answer of dto.answers) {
+      const option = optionsMap.get(answer.optionId);
+      if (!option) {
         throw new BadRequestException({
           code: QUIZ_ERROR_CODES.INVALID_OPTION,
         });
       }
-      if (opt.questionId !== ans.questionId) {
+      if (option.questionId !== answer.questionId) {
         throw new BadRequestException({
           code: QUIZ_ERROR_CODES.OPTION_QUESTION_MISMATCH,
         });
       }
     }
 
-    // Pre-map questions and correct options for efficient lookup
-    const questionMap = new Map<string, (typeof dbQuestions)[0]>();
-    for (const q of dbQuestions) {
+    const questionMap = new Map<string, (typeof questions)[0]>();
+    for (const q of questions) {
       questionMap.set(q.id, q);
     }
 
     const correctOptionsByQuestion = new Map<string, string>();
-    for (const opt of dbOptions) {
-      if (opt.isCorrect) {
-        correctOptionsByQuestion.set(opt.questionId, opt.id);
+    for (const option of options) {
+      if (option.isCorrect) {
+        correctOptionsByQuestion.set(option.questionId, option.id);
       }
     }
 
-    // Calculate total score & mark which choices are correct
     let totalScore = 0;
-    const processedAnswers = dto.answers.map((ans) => {
-      const opt = optionsMap.get(ans.optionId)!;
-      const question = questionMap.get(ans.questionId)!;
-      const isCorrect = opt.isCorrect;
+    const processedAnswers = dto.answers.map((answer) => {
+      const option = optionsMap.get(answer.optionId)!;
+      const question = questionMap.get(answer.questionId)!;
+      const isCorrect = option.isCorrect;
 
       if (isCorrect) {
         totalScore += question.pointValue;
       }
 
       return {
-        questionId: ans.questionId,
-        optionId: ans.optionId,
+        questionId: answer.questionId,
+        optionId: answer.optionId,
         isCorrect,
-        correctOptionId: correctOptionsByQuestion.get(ans.questionId) || '',
+        correctOptionId: correctOptionsByQuestion.get(answer.questionId) || '',
       };
     });
 
-    // Save attempt inside a transaction
-    const result = await this.db.transaction(async (tx) => {
-      const [attempt] = await tx
+    const result = await this.db.transaction(async (transaction) => {
+      const [attempt] = await transaction
         .insert(schema.quizAttempts)
         .values({
           userId,
@@ -272,21 +260,20 @@ export class QuizzesService {
         })
         .returning();
 
-      const answerInserts = processedAnswers.map((ans) => ({
+      const answerInserts = processedAnswers.map((answer) => ({
         attemptId: attempt.id,
-        questionId: ans.questionId,
-        optionId: ans.optionId,
-        isCorrect: ans.isCorrect,
+        questionId: answer.questionId,
+        optionId: answer.optionId,
+        isCorrect: answer.isCorrect,
       }));
 
-      await tx.insert(schema.quizAttemptAnswers).values(answerInserts);
+      await transaction.insert(schema.quizAttemptAnswers).values(answerInserts);
 
       return {
         attemptId: attempt.id,
       };
     });
 
-    // Trigger AI insights generation in the background
     this.eventEmitter.emit('quiz.submitted', {
       attemptId: result.attemptId,
       userId,
@@ -327,11 +314,9 @@ export class QuizzesService {
 
     const attempt = attemptResult[0];
 
-    // Fetch the quiz details (this already fetches questions and options without isCorrect)
     const quizDetail = await this.findOne(quizId);
 
-    // Fetch the stored answers for this attempt
-    const dbAnswers = await this.db
+    const answersData = await this.db
       .select({
         questionId: schema.quizAttemptAnswers.questionId,
         optionId: schema.quizAttemptAnswers.optionId,
@@ -340,7 +325,6 @@ export class QuizzesService {
       .from(schema.quizAttemptAnswers)
       .where(eq(schema.quizAttemptAnswers.attemptId, attemptId));
 
-    // Fetch correct option IDs for all questions in this quiz
     const correctOptions = await this.db
       .select({
         id: schema.options.id,
@@ -357,19 +341,18 @@ export class QuizzesService {
         ),
       );
 
-    const answers = dbAnswers.map((ans) => ({
-      questionId: ans.questionId,
-      optionId: ans.optionId,
-      isCorrect: ans.isCorrect,
+    const answers = answersData.map((answer) => ({
+      questionId: answer.questionId,
+      optionId: answer.optionId,
+      isCorrect: answer.isCorrect,
       correctOptionId: correctOptions.find(
-        (o) => o.questionId === ans.questionId,
+        (o) => o.questionId === answer.questionId,
       )?.id,
     }));
 
     const correctAnswersCount = answers.filter((a) => a.isCorrect).length;
     const totalQuestionsCount = quizDetail.questions.length;
 
-    // Calculate category-wise performance
     const categoryStats: Record<
       string,
       { score: number; totalPossibleScore: number }
@@ -401,7 +384,6 @@ export class QuizzesService {
       }),
     );
 
-    // Fetch AI insights if they exist
     const aiInsights = await this.db
       .select({
         id: schema.aiInsights.id,
@@ -436,14 +418,13 @@ export class QuizzesService {
     quizId: string,
     userId: string,
   ): Promise<QuizAttemptItemDto[]> {
-    // First verify if the quiz exists
-    const quizzesResult = await this.db
+    const quizzes = await this.db
       .select({ id: schema.quizzes.id })
       .from(schema.quizzes)
       .where(eq(schema.quizzes.id, quizId))
       .limit(1);
 
-    if (quizzesResult.length === 0) {
+    if (quizzes.length === 0) {
       throw new NotFoundException({
         code: QUIZ_ERROR_CODES.QUIZ_NOT_FOUND,
       });

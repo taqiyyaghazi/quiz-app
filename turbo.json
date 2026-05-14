@@ -4,7 +4,8 @@
   "globalPassThroughEnv": [
     "PORT",
     "NODE_ENV",
-    "DATABASE_URL"
+    "DATABASE_URL",
+    "GEMINI_API_KEY"
   ],
   "globalEnv": [
     "DEV"

@@ -38,7 +38,7 @@ export class PdfService {
     layout: {
       margin: 50,
       pageWidth: 595,
-      contentWidth: 495, // pageWidth - 2*margin
+      contentWidth: 495,
       card: {
         width: 155,
         height: 76,
@@ -52,46 +52,45 @@ export class PdfService {
   };
 
   async generateAttemptPdf(data: QuizAttemptDetailsDto): Promise<Buffer> {
-    const doc = new PDFDocument({
+    const pdfDocument = new PDFDocument({
       margin: this.STYLES.layout.margin,
       size: 'A4',
     });
 
     return new Promise((resolve, reject) => {
       const buffers: Buffer[] = [];
-      doc.on('data', buffers.push.bind(buffers));
-      doc.on('end', () => resolve(Buffer.concat(buffers)));
-      doc.on('error', reject);
+      pdfDocument.on('data', buffers.push.bind(buffers));
+      pdfDocument.on('end', () => resolve(Buffer.concat(buffers)));
+      pdfDocument.on('error', reject);
 
-      this.renderHeader(doc, data);
-      this.renderStatCards(doc, data);
-      this.renderCategoryChart(doc, data);
-      this.renderAiInsights(doc, data);
-      this.renderDetailedReview(doc, data);
+      this.renderHeader(pdfDocument, data);
+      this.renderStatCards(pdfDocument, data);
+      this.renderCategoryChart(pdfDocument, data);
+      this.renderAiInsights(pdfDocument, data);
+      this.renderDetailedReview(pdfDocument, data);
 
-      doc.end();
+      pdfDocument.end();
     });
   }
 
-  // --- SECTION RENDERERS ---
-
-  private renderHeader(doc: PDFKit.PDFDocument, data: QuizAttemptDetailsDto) {
+  private renderHeader(
+    pdfDocument: PDFKit.PDFDocument,
+    data: QuizAttemptDetailsDto,
+  ) {
     const { quizDetail, result } = data;
-    const badgeW = this.STYLES.layout.badge.width;
-    const badgeX = (this.STYLES.layout.pageWidth - badgeW) / 2;
+    const badgeWidth = this.STYLES.layout.badge.width;
+    const badgeXPosition = (this.STYLES.layout.pageWidth - badgeWidth) / 2;
 
-    // Badge
-    this.drawPill(doc, badgeX, doc.y, badgeW, 16, {
+    this.drawPill(pdfDocument, badgeXPosition, pdfDocument.y, badgeWidth, 16, {
       text: 'Quiz Result Analysis',
       bgColor: this.STYLES.colors.badgeBg,
       textColor: this.STYLES.colors.secondary,
       fontSize: 7.5,
     });
 
-    doc.y += this.STYLES.layout.sectionGap;
+    pdfDocument.y += this.STYLES.layout.sectionGap;
 
-    // Title
-    doc
+    pdfDocument
       .fillColor(this.STYLES.colors.text)
       .fontSize(22)
       .font(this.STYLES.fonts.bold)
@@ -100,10 +99,9 @@ export class PdfService {
         width: this.STYLES.layout.contentWidth,
       });
 
-    doc.moveDown(0.4);
+    pdfDocument.moveDown(0.4);
 
-    // Subtitle
-    doc
+    pdfDocument
       .fillColor(this.STYLES.colors.textMuted)
       .fontSize(10)
       .font(this.STYLES.fonts.regular)
@@ -111,25 +109,24 @@ export class PdfService {
         align: 'center',
       });
 
-    doc.moveDown(0.3);
+    pdfDocument.moveDown(0.3);
 
-    // Date
-    doc
+    pdfDocument
       .fillColor(this.STYLES.colors.textSlate)
       .fontSize(9)
       .text(`Attempted on ${new Date(result.completedAt).toLocaleString()}`, {
         align: 'center',
       });
 
-    doc.moveDown(2);
+    pdfDocument.moveDown(2);
   }
 
   private renderStatCards(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     data: QuizAttemptDetailsDto,
   ) {
     const { result, quizDetail } = data;
-    const scoreY = doc.y;
+    const startY = pdfDocument.y;
     const correctCount = result.answers.filter((a) => a.isCorrect).length;
     const totalQuestions = quizDetail.questions.length;
     const accuracy = Math.round((correctCount / totalQuestions) * 100);
@@ -139,14 +136,13 @@ export class PdfService {
     );
 
     const {
-      width: cardW,
-      height: cardH,
+      width: cardWidth,
+      height: cardHeight,
       gap: cardGap,
     } = this.STYLES.layout.card;
     const margin = this.STYLES.layout.margin;
 
-    // Card 1: Total Score
-    this.drawStatCard(doc, margin, scoreY, cardW, cardH, {
+    this.drawStatCard(pdfDocument, margin, startY, cardWidth, cardHeight, {
       label: 'TOTAL SCORE',
       value: `${result.totalScore}`,
       subValue: `/ ${totalPointsPossible} pts`,
@@ -154,16 +150,21 @@ export class PdfService {
       iconBg: this.STYLES.colors.badgeBg,
     });
 
-    // Card 2: Correct Answers
-    this.drawStatCard(doc, margin + cardW + cardGap, scoreY, cardW, cardH, {
-      label: 'CORRECT ANSWERS',
-      value: `${correctCount}`,
-      subValue: `/ ${totalQuestions} questions`,
-      iconType: 'correct',
-      iconBg: this.STYLES.colors.successPillBg,
-    });
+    this.drawStatCard(
+      pdfDocument,
+      margin + cardWidth + cardGap,
+      startY,
+      cardWidth,
+      cardHeight,
+      {
+        label: 'CORRECT ANSWERS',
+        value: `${correctCount}`,
+        subValue: `/ ${totalQuestions} questions`,
+        iconType: 'correct',
+        iconBg: this.STYLES.colors.successPillBg,
+      },
+    );
 
-    // Card 3: Accuracy
     const accuracyColor =
       accuracy >= 80
         ? this.STYLES.colors.success
@@ -172,11 +173,11 @@ export class PdfService {
           : this.STYLES.colors.danger;
 
     this.drawStatCard(
-      doc,
-      margin + (cardW + cardGap) * 2,
-      scoreY,
-      cardW,
-      cardH,
+      pdfDocument,
+      margin + (cardWidth + cardGap) * 2,
+      startY,
+      cardWidth,
+      cardHeight,
       {
         label: 'ACCURACY',
         value: `${accuracy}%`,
@@ -187,141 +188,158 @@ export class PdfService {
       },
     );
 
-    doc.y = scoreY + cardH + 20;
+    pdfDocument.y = startY + cardHeight + 20;
   }
 
   private renderCategoryChart(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     data: QuizAttemptDetailsDto,
   ) {
     const { result } = data;
     if (!result.categoryPerformance || result.categoryPerformance.length === 0)
       return;
 
-    this.ensureSpace(doc, 220);
+    this.ensureSpace(pdfDocument, 220);
 
-    doc.moveDown(1);
-    doc
+    pdfDocument.moveDown(1);
+    pdfDocument
       .fillColor(this.STYLES.colors.text)
       .fontSize(12)
       .font(this.STYLES.fonts.bold)
-      .text('Performance by Category', this.STYLES.layout.margin, doc.y);
+      .text(
+        'Performance by Category',
+        this.STYLES.layout.margin,
+        pdfDocument.y,
+      );
 
-    // Legend
-    const legendY = doc.y;
+    const legendY = pdfDocument.y;
     this.drawLegendItem(
-      doc,
+      pdfDocument,
       340,
       legendY + 1,
       'Your Score',
       this.STYLES.colors.primary,
     );
     this.drawLegendItem(
-      doc,
+      pdfDocument,
       410,
       legendY + 1,
       'Max Possible',
       this.STYLES.colors.border,
     );
 
-    doc.moveDown(1.4);
+    pdfDocument.moveDown(1.4);
 
-    // Chart dimensions
-    const chartL = 70;
-    const chartR = 545;
-    const chartW = chartR - chartL;
-    const chartTop = doc.y;
-    const chartH = 170;
-    const chartBot = chartTop + chartH;
+    const chartLeft = 70;
+    const chartRight = 545;
+    const chartWidth = chartRight - chartLeft;
+    const chartTop = pdfDocument.y;
+    const chartHeight = 170;
+    const chartBottom = chartTop + chartHeight;
 
-    const cats = result.categoryPerformance;
-    const maxVal = Math.max(...cats.map((c) => c.totalPossibleScore), 1);
+    const categories = result.categoryPerformance;
+    const maxVal = Math.max(...categories.map((c) => c.totalPossibleScore), 1);
     const ySteps = 5;
     const stepVal = Math.ceil(maxVal / ySteps);
     const adjMax = stepVal * ySteps;
 
-    // Grid lines & Y-axis labels
     for (let i = 0; i <= ySteps; i++) {
-      const v = i * stepVal;
-      const lineY = chartBot - (v / adjMax) * chartH;
-      doc
-        .moveTo(chartL, lineY)
-        .lineTo(chartR, lineY)
+      const value = i * stepVal;
+      const lineY = chartBottom - (value / adjMax) * chartHeight;
+      pdfDocument
+        .moveTo(chartLeft, lineY)
+        .lineTo(chartRight, lineY)
         .strokeColor(this.STYLES.colors.borderLight)
         .lineWidth(0.8)
         .stroke();
 
-      doc
+      pdfDocument
         .fillColor(this.STYLES.colors.textSlate)
         .fontSize(7)
         .font(this.STYLES.fonts.regular)
-        .text(`${v}`, 42, lineY - 4, { width: 24, align: 'right' });
+        .text(`${value}`, 42, lineY - 4, { width: 24, align: 'right' });
     }
 
-    // Bars
-    const grpW = chartW / cats.length;
-    const grpPad = grpW * 0.18;
-    const grpUsable = grpW - grpPad * 2;
-    const singleBW = grpUsable / 2 - 2;
+    const groupWidth = chartWidth / categories.length;
+    const groupPadding = groupWidth * 0.18;
+    const groupUsableWidth = groupWidth - groupPadding * 2;
+    const singleBarWidth = groupUsableWidth / 2 - 2;
 
-    cats.forEach((cat, i) => {
-      const gx = chartL + i * grpW + grpPad;
+    categories.forEach((category, i) => {
+      const groupX = chartLeft + i * groupWidth + groupPadding;
 
-      // Max Bar
-      const maxBH = (cat.totalPossibleScore / adjMax) * chartH;
-      if (maxBH > 0) {
-        doc
-          .roundedRect(gx + singleBW + 3, chartBot - maxBH, singleBW, maxBH, 2)
+      const maxBarHeight = (category.totalPossibleScore / adjMax) * chartHeight;
+      if (maxBarHeight > 0) {
+        pdfDocument
+          .roundedRect(
+            groupX + singleBarWidth + 3,
+            chartBottom - maxBarHeight,
+            singleBarWidth,
+            maxBarHeight,
+            2,
+          )
           .fill(this.STYLES.colors.border);
       }
 
-      // User Score Bar
-      const sBH = (cat.score / adjMax) * chartH;
-      if (sBH > 0) {
-        doc
-          .roundedRect(gx, chartBot - sBH, singleBW, sBH, 2)
+      const scoreBarHeight = (category.score / adjMax) * chartHeight;
+      if (scoreBarHeight > 0) {
+        pdfDocument
+          .roundedRect(
+            groupX,
+            chartBottom - scoreBarHeight,
+            singleBarWidth,
+            scoreBarHeight,
+            2,
+          )
           .fill(this.STYLES.colors.primary);
       }
 
-      // X-axis Label
-      doc
+      pdfDocument
         .fillColor(this.STYLES.colors.textMuted)
         .fontSize(6.5)
-        .text(cat.categoryName, chartL + i * grpW + 2, chartBot + 6, {
-          width: grpW - 4,
-          align: 'center',
-          lineBreak: false,
-        });
+        .text(
+          category.categoryName,
+          chartLeft + i * groupWidth + 2,
+          chartBottom + 6,
+          {
+            width: groupWidth - 4,
+            align: 'center',
+            lineBreak: false,
+          },
+        );
     });
 
-    // Base line
-    doc
-      .moveTo(chartL, chartBot)
-      .lineTo(chartR, chartBot)
+    pdfDocument
+      .moveTo(chartLeft, chartBottom)
+      .lineTo(chartRight, chartBottom)
       .strokeColor(this.STYLES.colors.border)
       .lineWidth(1)
       .stroke();
 
-    doc.y = chartBot + 28;
+    pdfDocument.y = chartBottom + 28;
   }
 
   private renderAiInsights(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     data: QuizAttemptDetailsDto,
   ) {
     const { result } = data;
     if (!result.aiInsights || result.aiInsights.length === 0) return;
 
-    this.ensureSpace(doc, 120);
-    doc.moveDown(1);
-    doc
+    this.ensureSpace(pdfDocument, 120);
+    pdfDocument.moveDown(1);
+    pdfDocument
       .fillColor(this.STYLES.colors.text)
       .fontSize(12)
       .font(this.STYLES.fonts.bold)
-      .text('AI Personalized Insights', this.STYLES.layout.margin, doc.y);
-    doc.moveDown(0.8);
+      .text(
+        'AI Personalized Insights',
+        this.STYLES.layout.margin,
+        pdfDocument.y,
+      );
+    pdfDocument.moveDown(0.8);
 
-    const palette = {
+    const paletteMap = {
       [INSIGHT_TYPES.STRONGEST]: {
         bg: this.STYLES.colors.warningBg,
         border: '#fde68a',
@@ -353,7 +371,7 @@ export class PdfService {
     };
 
     result.aiInsights.forEach((insight) => {
-      const pal = palette[insight.type ?? ''] ?? {
+      const palette = paletteMap[insight.type ?? ''] ?? {
         bg: this.STYLES.colors.bgLight,
         border: this.STYLES.colors.border,
         title: this.STYLES.colors.text,
@@ -361,99 +379,109 @@ export class PdfService {
         accent: this.STYLES.colors.primary,
       };
 
-      doc.font(this.STYLES.fonts.bold).fontSize(10);
-      const th = doc.heightOfString(insight.title, { width: 440 });
-      doc.font(this.STYLES.fonts.regular).fontSize(9);
-      const ch = doc.heightOfString(insight.content, { width: 440 });
-      const cardH = th + ch + 32;
+      pdfDocument.font(this.STYLES.fonts.bold).fontSize(10);
+      const titleHeight = pdfDocument.heightOfString(insight.title, {
+        width: 440,
+      });
+      pdfDocument.font(this.STYLES.fonts.regular).fontSize(9);
+      const contentHeight = pdfDocument.heightOfString(insight.content, {
+        width: 440,
+      });
+      const cardHeight = titleHeight + contentHeight + 32;
 
-      this.ensureSpace(doc, cardH + 10);
-      const iy = doc.y;
+      this.ensureSpace(pdfDocument, cardHeight + 10);
+      const itemY = pdfDocument.y;
 
-      doc
+      pdfDocument
         .roundedRect(
           this.STYLES.layout.margin,
-          iy,
+          itemY,
           this.STYLES.layout.contentWidth,
-          cardH,
+          cardHeight,
           8,
         )
-        .fillAndStroke(pal.bg, pal.border);
-      doc
-        .rect(this.STYLES.layout.margin, iy + 8, 4, cardH - 16)
-        .fill(pal.accent);
+        .fillAndStroke(palette.bg, palette.border);
+      pdfDocument
+        .rect(this.STYLES.layout.margin, itemY + 8, 4, cardHeight - 16)
+        .fill(palette.accent);
 
-      doc
-        .fillColor(pal.title)
+      pdfDocument
+        .fillColor(palette.title)
         .font(this.STYLES.fonts.bold)
         .fontSize(10)
-        .text(insight.title, this.STYLES.layout.margin + 18, iy + 12, {
+        .text(insight.title, this.STYLES.layout.margin + 18, itemY + 12, {
           width: 440,
         });
 
-      doc
-        .fillColor(pal.text)
+      pdfDocument
+        .fillColor(palette.text)
         .font(this.STYLES.fonts.regular)
         .fontSize(9)
-        .text(insight.content, 68, iy + 12 + th + 4, { width: 440 });
+        .text(insight.content, 68, itemY + 12 + titleHeight + 4, {
+          width: 440,
+        });
 
-      doc.y = iy + cardH + 8;
+      pdfDocument.y = itemY + cardHeight + 8;
     });
   }
 
   private renderDetailedReview(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     data: QuizAttemptDetailsDto,
   ) {
     const { result, quizDetail } = data;
 
-    this.ensureSpace(doc, 150);
-    doc.moveDown(1);
+    this.ensureSpace(pdfDocument, 150);
+    pdfDocument.moveDown(1);
 
-    const revHdrY = doc.y;
-    doc
+    const reviewHeaderY = pdfDocument.y;
+    pdfDocument
       .roundedRect(
         this.STYLES.layout.margin,
-        revHdrY,
+        reviewHeaderY,
         this.STYLES.layout.contentWidth,
         34,
         8,
       )
       .fill(this.STYLES.colors.bgLight);
-    doc
+    pdfDocument
       .fillColor(this.STYLES.colors.text)
       .fontSize(12)
       .font(this.STYLES.fonts.bold)
-      .text('Detailed Review', this.STYLES.layout.margin + 18, revHdrY + 10);
+      .text(
+        'Detailed Review',
+        this.STYLES.layout.margin + 18,
+        reviewHeaderY + 10,
+      );
 
-    doc.y = revHdrY + 46;
+    pdfDocument.y = reviewHeaderY + 46;
 
     quizDetail.questions.forEach((q, index) => {
       const userAnswer = result.answers.find((a) => a.questionId === q.id);
       const isCorrect = !!userAnswer?.isCorrect;
       const earnedPts = isCorrect ? q.pointValue : 0;
 
-      // Estimate question height
-      doc.font(this.STYLES.fonts.bold).fontSize(10);
-      const qTextH = doc.heightOfString(q.content, { width: 380 });
-      const estimatedH = qTextH + q.options.length * 24 + 70;
-      this.ensureSpace(doc, estimatedH);
+      pdfDocument.font(this.STYLES.fonts.bold).fontSize(10);
+      const questionTextHeight = pdfDocument.heightOfString(q.content, {
+        width: 380,
+      });
+      const estimatedHeight = questionTextHeight + q.options.length * 24 + 70;
+      this.ensureSpace(pdfDocument, estimatedHeight);
 
-      const cardY = doc.y;
+      const cardY = pdfDocument.y;
 
-      // Question Number Badge
-      const qBadgeBg = isCorrect
+      const questionBadgeBg = isCorrect
         ? this.STYLES.colors.successBg
         : this.STYLES.colors.dangerBg;
-      const qBadgeC = isCorrect
+      const questionBadgeColor = isCorrect
         ? this.STYLES.colors.successDark
         : this.STYLES.colors.dangerDark;
 
-      doc
+      pdfDocument
         .roundedRect(this.STYLES.layout.margin, cardY, 22, 22, 4)
-        .fill(qBadgeBg);
-      doc
-        .fillColor(qBadgeC)
+        .fill(questionBadgeBg);
+      pdfDocument
+        .fillColor(questionBadgeColor)
         .fontSize(9)
         .font(this.STYLES.fonts.bold)
         .text(`${index + 1}`, this.STYLES.layout.margin, cardY + 6, {
@@ -461,16 +489,14 @@ export class PdfService {
           align: 'center',
         });
 
-      // Question Text
-      doc
+      pdfDocument
         .fillColor(this.STYLES.colors.text)
         .fontSize(10)
         .text(q.content, 80, cardY + 5, { width: 380 });
 
-      // Status Pill & Points
-      const pillY = cardY + 6 + qTextH + 4;
+      const pillY = cardY + 6 + questionTextHeight + 4;
       const pillText = isCorrect ? 'CORRECT' : 'INCORRECT';
-      this.drawPill(doc, 80, pillY, isCorrect ? 50 : 62, 14, {
+      this.drawPill(pdfDocument, 80, pillY, isCorrect ? 50 : 62, 14, {
         text: pillText,
         bgColor: isCorrect
           ? this.STYLES.colors.successPillBg
@@ -485,7 +511,7 @@ export class PdfService {
         borderRadius: 7,
       });
 
-      doc
+      pdfDocument
         .fillColor(this.STYLES.colors.textSlate)
         .fontSize(7)
         .font(this.STYLES.fonts.bold)
@@ -494,36 +520,36 @@ export class PdfService {
           align: 'right',
         });
 
-      // Options
       let optY = pillY + 22;
       q.options.forEach((opt) => {
-        const isSel = userAnswer?.optionId === opt.id;
+        const isSelected = userAnswer?.optionId === opt.id;
         const isActualCorrect = userAnswer?.correctOptionId === opt.id;
 
-        this.renderOptionRow(doc, optY, opt.content, {
+        this.renderOptionRow(pdfDocument, optY, opt.content, {
           isCorrect: isActualCorrect && isCorrect,
-          isUserChoice: isSel && !isCorrect,
+          isUserChoice: isSelected && !isCorrect,
           isUnselectedCorrect: isActualCorrect && !isCorrect,
         });
 
         optY += 22;
       });
 
-      doc.y = optY + 10;
-      doc
-        .moveTo(this.STYLES.layout.margin, doc.y)
-        .lineTo(this.STYLES.layout.pageWidth - this.STYLES.layout.margin, doc.y)
+      pdfDocument.y = optY + 10;
+      pdfDocument
+        .moveTo(this.STYLES.layout.margin, pdfDocument.y)
+        .lineTo(
+          this.STYLES.layout.pageWidth - this.STYLES.layout.margin,
+          pdfDocument.y,
+        )
         .strokeColor(this.STYLES.colors.borderLight)
         .lineWidth(0.5)
         .stroke();
-      doc.y += 12;
+      pdfDocument.y += 12;
     });
   }
 
-  // --- DRAWING HELPERS ---
-
   private drawPill(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     x: number,
     y: number,
     width: number,
@@ -538,12 +564,14 @@ export class PdfService {
     },
   ) {
     const radius = options.borderRadius ?? 8;
-    doc.roundedRect(x, y, width, height, radius).fill(options.bgColor);
+    pdfDocument.roundedRect(x, y, width, height, radius).fill(options.bgColor);
     if (options.borderColor) {
-      doc.roundedRect(x, y, width, height, radius).stroke(options.borderColor);
+      pdfDocument
+        .roundedRect(x, y, width, height, radius)
+        .stroke(options.borderColor);
     }
 
-    doc
+    pdfDocument
       .fillColor(options.textColor)
       .fontSize(options.fontSize)
       .font(this.STYLES.fonts.bold)
@@ -554,7 +582,7 @@ export class PdfService {
   }
 
   private drawStatCard(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     x: number,
     y: number,
     w: number,
@@ -568,28 +596,26 @@ export class PdfService {
       subValueColor?: string;
     },
   ) {
-    doc
+    pdfDocument
       .roundedRect(x, y, w, h, 10)
       .fillAndStroke('#ffffff', this.STYLES.colors.border);
 
-    // Icon container
-    doc.roundedRect(x + 12, y + 13, 22, 22, 6).fill(options.iconBg);
-    this.drawIcon(doc, options.iconType, x + 23, y + 24);
+    pdfDocument.roundedRect(x + 12, y + 13, 22, 22, 6).fill(options.iconBg);
+    this.drawIcon(pdfDocument, options.iconType, x + 23, y + 24);
 
-    // Labels
-    doc
+    pdfDocument
       .fillColor(this.STYLES.colors.textSlate)
       .fontSize(7)
       .font(this.STYLES.fonts.bold)
       .text(options.label, x + 41, y + 14);
 
-    doc
+    pdfDocument
       .fillColor(this.STYLES.colors.text)
       .fontSize(20)
       .font(this.STYLES.fonts.bold)
       .text(options.value, x + 41, y + 26);
 
-    doc
+    pdfDocument
       .fillColor(options.subValueColor ?? this.STYLES.colors.textSlate)
       .fontSize(8)
       .font(this.STYLES.fonts.regular)
@@ -597,18 +623,22 @@ export class PdfService {
   }
 
   private drawIcon(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     type: 'score' | 'correct' | 'accuracy',
     x: number,
     y: number,
   ) {
-    doc.save();
+    pdfDocument.save();
     if (type === 'score') {
-      doc.roundedRect(x - 5, y - 6, 10, 8, 2).fill(this.STYLES.colors.primary);
-      doc.rect(x - 1.5, y + 2, 3, 3).fill(this.STYLES.colors.primary);
-      doc.roundedRect(x - 4.5, y + 5, 9, 2, 1).fill(this.STYLES.colors.primary);
+      pdfDocument
+        .roundedRect(x - 5, y - 6, 10, 8, 2)
+        .fill(this.STYLES.colors.primary);
+      pdfDocument.rect(x - 1.5, y + 2, 3, 3).fill(this.STYLES.colors.primary);
+      pdfDocument
+        .roundedRect(x - 4.5, y + 5, 9, 2, 1)
+        .fill(this.STYLES.colors.primary);
     } else if (type === 'correct') {
-      doc
+      pdfDocument
         .moveTo(x - 4, y)
         .lineTo(x - 1, y + 3.5)
         .lineTo(x + 5, y - 4)
@@ -617,27 +647,31 @@ export class PdfService {
         .lineJoin('round')
         .stroke();
     } else if (type === 'accuracy') {
-      doc.circle(x - 3.5, y - 3.5, 2.2).fill(this.STYLES.colors.warning);
-      doc.circle(x + 3.5, y + 3.5, 2.2).fill(this.STYLES.colors.warning);
-      doc
+      pdfDocument
+        .circle(x - 3.5, y - 3.5, 2.2)
+        .fill(this.STYLES.colors.warning);
+      pdfDocument
+        .circle(x + 3.5, y + 3.5, 2.2)
+        .fill(this.STYLES.colors.warning);
+      pdfDocument
         .moveTo(x + 4, y - 5)
         .lineTo(x - 4, y + 5)
         .lineWidth(1.5)
         .strokeColor(this.STYLES.colors.warning)
         .stroke();
     }
-    doc.restore();
+    pdfDocument.restore();
   }
 
   private drawLegendItem(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     x: number,
     y: number,
     text: string,
     color: string,
   ) {
-    doc.roundedRect(x, y, 10, 10, 3).fill(color);
-    doc
+    pdfDocument.roundedRect(x, y, 10, 10, 3).fill(color);
+    pdfDocument
       .fillColor(this.STYLES.colors.textMuted)
       .fontSize(8)
       .font(this.STYLES.fonts.regular)
@@ -645,7 +679,7 @@ export class PdfService {
   }
 
   private renderOptionRow(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     y: number,
     content: string,
     state: {
@@ -675,36 +709,32 @@ export class PdfService {
       labelText = 'YOUR CHOICE';
       labelBg = this.STYLES.colors.dangerBg;
       labelC = this.STYLES.colors.dangerDark;
-    } else if (state.isUnselectedCorrect) {
-      // Optional: highlight correct answer even if user didn't pick it
-      // For now, keep it subtle or just use normal styling
     }
 
-    doc.roundedRect(80, y, 470, 18, 4).fill(rowBg);
-    doc.roundedRect(80, y, 470, 18, 4).stroke(rowBorder);
+    pdfDocument.roundedRect(80, y, 470, 18, 4).fill(rowBg);
+    pdfDocument.roundedRect(80, y, 470, 18, 4).stroke(rowBorder);
 
     const cx = 93;
     const cy = y + 9;
 
-    // Check/Cross icon in radio
     if (state.isCorrect) {
-      this.drawCheckMark(doc, cx, cy, '#22c55e');
+      this.drawCheckMark(pdfDocument, cx, cy, '#22c55e');
     } else if (state.isUserChoice) {
-      this.drawCrossMark(doc, cx, cy, '#ef4444');
+      this.drawCrossMark(pdfDocument, cx, cy, '#ef4444');
     } else {
-      doc.circle(cx, cy, 5).lineWidth(1).stroke('#cbd5e1');
+      pdfDocument.circle(cx, cy, 5).lineWidth(1).stroke('#cbd5e1');
     }
 
     const isBold = state.isCorrect || state.isUserChoice;
-    doc
+    pdfDocument
       .fillColor(textC)
       .fontSize(8)
       .font(isBold ? this.STYLES.fonts.bold : this.STYLES.fonts.regular)
       .text(content, 104, y + 5, { width: 310, lineBreak: false });
 
     if (labelText) {
-      const lW = labelText === 'CORRECT ANSWER' ? 72 : 56;
-      this.drawPill(doc, 418, y + 3, lW, 12, {
+      const labelWidth = labelText === 'CORRECT ANSWER' ? 72 : 56;
+      this.drawPill(pdfDocument, 418, y + 3, labelWidth, 12, {
         text: labelText,
         bgColor: labelBg,
         textColor: labelC,
@@ -715,49 +745,52 @@ export class PdfService {
   }
 
   private drawCheckMark(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     x: number,
     y: number,
     color: string,
   ) {
-    doc.circle(x, y, 5).fill(color);
-    doc.save();
-    doc
+    pdfDocument.circle(x, y, 5).fill(color);
+    pdfDocument.save();
+    pdfDocument
       .moveTo(x - 2.5, y)
       .lineTo(x - 0.5, y + 2)
       .lineTo(x + 3, y - 2.5)
       .lineWidth(1.2)
       .strokeColor('#ffffff')
       .stroke();
-    doc.restore();
+    pdfDocument.restore();
   }
 
   private drawCrossMark(
-    doc: PDFKit.PDFDocument,
+    pdfDocument: PDFKit.PDFDocument,
     x: number,
     y: number,
     color: string,
   ) {
-    doc.circle(x, y, 5).fill(color);
-    doc.save();
-    doc
+    pdfDocument.circle(x, y, 5).fill(color);
+    pdfDocument.save();
+    pdfDocument
       .moveTo(x - 2.5, y - 2.5)
       .lineTo(x + 2.5, y + 2.5)
       .lineWidth(1.2)
       .strokeColor('#ffffff')
       .stroke();
-    doc
+    pdfDocument
       .moveTo(x + 2.5, y - 2.5)
       .lineTo(x - 2.5, y + 2.5)
       .lineWidth(1.2)
       .strokeColor('#ffffff')
       .stroke();
-    doc.restore();
+    pdfDocument.restore();
   }
 
-  private ensureSpace(doc: PDFKit.PDFDocument, space: number) {
-    if (doc.y + space > doc.page.height - this.STYLES.layout.margin) {
-      doc.addPage();
+  private ensureSpace(pdfDocument: PDFKit.PDFDocument, space: number) {
+    if (
+      pdfDocument.y + space >
+      pdfDocument.page.height - this.STYLES.layout.margin
+    ) {
+      pdfDocument.addPage();
     }
   }
 }
